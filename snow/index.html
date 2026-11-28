@@ -2477,8 +2477,9 @@ function ocrPrep(file){return new Promise((ok,ko)=>{const img=new Image();img.on
   const x=c.getContext('2d');x.filter='grayscale(1) contrast(1.4)';x.drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(img.src);ok(c);};img.onerror=ko;img.src=URL.createObjectURL(file);});}
 /* note chaque article du stock d'après le texte lu */
 const lev=(a,b)=>{let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const q=[i];for(let j=1;j<=b.length;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=q;}return p[b.length];};
-function ocrMatch(text,big,sure){const B=' '+norm(big||'').replace(/[^a-z0-9./ ]+/g,' ').replace(/\s+/g,' ')+' ';const t=' '+norm(text).replace(/,/g,'.').replace(/[^a-z0-9./ ]+/g,' ').replace(/\s+/g,' ')+' ',has=w=>w&&t.includes(' '+w+' '),hasIn=w=>w.length>2&&t.includes(w);
-  const Bt=B.trim().split(' ').filter(b=>b.length>=4),near=w=>w.length>=5&&/[a-z]/.test(w)&&Bt.some(b=>Math.abs(b.length-w.length)<=1&&lev(b,w)<=1); /* « SERRA » lu pour SIERRA : une lettre près, sur un nom long écrit en grand */
+function ocrMatch(text,big,sure){const B=' '+norm(big||'').replace(/[^a-z0-9./ ]+/g,' ').replace(/\s+/g,' ')+' ';const t=(' '+norm(text).replace(/,/g,'.').replace(/[^a-z0-9./ ]+/g,' ').replace(/\s+/g,' ')+' ').replace(/ feel (?:[^ ]{1,3} ){3,12}/g,' ').replace(/(?: \d{1,2}){4,}(?= )/g,m=>{const n=m.trim().split(' ').map(Number);return n.every((v,i)=>!i||v===n[i-1]+1)?' ':m;}), /* échelle FEEL 1…10 des étiquettes Ride : pas des tailles */has=w=>w&&t.includes(' '+w+' '),hasIn=w=>w.length>2&&t.includes(w);
+  const J=[];{let run=[];for(const w of t.trim().split(' ').concat([''])){if(w&&w.length<=3&&/^[a-z]+$/.test(w))run.push(w);else{if(run.length>=2&&run.join('').length>=4)J.push(run.join(''));run=[];}}} /* lettres très espacées « I N S A N O » lues « INS A O » : recollées */
+  const Bt=B.trim().split(' ').filter(b=>b.length>=4),near=w=>w.length>=5&&/[a-z]/.test(w)&&Bt.concat(J).some(b=>Math.abs(b.length-w.length)<=1&&lev(b,w)<=1); /* « SERRA » lu pour SIERRA : une lettre près, sur un nom long écrit en grand */
   /* nom du modèle lu dans l'ordre avec UN seul mot un peu mal lu (« SPEED 80 H+ » pour SPEED 80 HV+) : mot avec des lettres, même 1re lettre, une lettre près ; les chiffres restent exacts (BFC 100 ≠ BFC 120) */
   const tt=t.trim().split(' '),fzPhrase=mw=>{for(let i=0;i+mw.length<=tt.length;i++){let bad=0;for(let j=0;j<mw.length&&bad<2;j++){const w=mw[j],r=tt[i+j];if(r===w)continue;if(/[a-z]/.test(w)&&/[a-z]/.test(r)&&r[0]===w[0]&&lev(r,w)<=1)bad++;else bad=2;}if(bad===1)return true;}return false;};
   const nums=new Set(t.split(' ').filter(w=>/^\d{1,3}(\.5)?$/.test(w)));if(SKI)t.split(/[ .]/).forEach(w=>{if(/^\d{3}$/.test(w)&&+w>=150&&+w<=335&&/[05]$/.test(w))nums.add(String(+w/10));}); /* 295 = 29.5 (code article) */ /* nombres entiers du texte (pas des morceaux de 2026) */
@@ -2596,16 +2597,20 @@ function tableSz(text){let fromMp=false;const tk=norm(text||'').replace(/,/g,'.'
     else{const m=/^m?p(\d{3,4})$/.exec(w)||(/^(mp|p|np)$/.test(w)&&/^\d{3,4}$/.test(tk[i+1]||'')?[0,tk[i+1]]:null); /* « MP: 29.0 » lu « P 290 » ou « P2290 » */
       if(m){const v=+m[1].slice(-3)/10;if(v>=20&&v<=33.5&&v*2===Math.round(v*2))L.push({v:String(v),p:'mp'});}}});
   /* double taille Atomic/Lange « 27/27.5 », lue « 27/275 » ou « 2727.5 » : le même nombre deux fois, puis .5 */
+  let cn=0;if(!SKI){const T=norm(text||'').replace(/,/g,'.');
+    for(const m of T.matchAll(/(?:^|[^a-z0-9])u?us\s?:?\s?(\d{1,2}(?:\.[05])?)(?![0-9])/g)){const v=+m[1];if(v>=3&&v<=15.5)L.push({v:String(v),p:'us'});} /* « US7.0 », « US 13 » */
+    const c=/(?:^|[^0-9])(2[0-9][05]|3[0-3][05])\s?[(@]\s?[0-9a-z]?\s?\)/.exec(T);if(c)cn=+c[1]/10;} /* CN Salomon « 230 (2) » = MP 23 */
   if(SKI)for(const m of norm(text||'').replace(/,/g,'.').matchAll(/(?:^|[^0-9])(2\d|3[0-3])(?:[.,]0)?\s?[\/|il1]{0,2}\s?\1\.?5(?![0-9])/g))L.push({v:m[1]+'.5',p:'mp'});
-  if(!L.length)return [];
+  if(!L.length&&!cn)return [];
   let hit=L.filter(o=>SKI?o.p==='mp'||o.p==='cm':o.p==='us');
   if(!hit.length){if(SKI)hit=L.filter(o=>+o.v>=20&&+o.v<=33.5);
     else{const sm=L.filter(o=>+o.v>=3&&+o.v<=15.5&&!['uk','eu','mp','cm'].includes(o.p)),mp=L.filter(o=>+o.v>=20&&+o.v<=33.5).map(o=>+o.v);
       hit=mp.length?sm.filter(o=>mp.some(m=>m-o.v>=17&&m-o.v<=18)):[];
       if(!hit.length&&sm.length)hit=[sm.reduce((a,b)=>+b.v>+a.v?b:a)];
-      if(!hit.length&&mp.length&&!L.some(o=>+o.v>=33&&+o.v<=50)){hit=[18,17].map(d=>({v:String(mp[0]-d)}));fromMp=true;}}} /* seule la MP est lisible : US déduite (homme MP−18, femme MP−17) */
+      if(!hit.length&&mp.length&&!L.some(o=>+o.v>=33&&+o.v<=50)){hit=[18,17].map(d=>({v:String(mp[0]-d)}));fromMp=true;}
+      if(!hit.length&&cn){hit=[18,17].map(d=>({v:String(cn-d)}));fromMp=true;L.push({v:String(cn),p:'mp'});}}} /* seule la MP est lisible : US déduite (homme MP−18, femme MP−17) */
   if(!SKI)hit=hit.concat(L.filter(o=>o.p==='eu'||(+o.v>=33&&+o.v<=50))); /* snow : l'US d'abord, l'EU si l'article est noté en EU ; jamais l'UK ni la MP */
-  const ok=new Set(sizesOf('botte').map(z=>z.replace(/ cm$/,''))),r=[...new Set(hit.map(o=>o.v))].filter(z=>ok.has(z));r.fromMp=fromMp&&r.length?mp0(L):0;return r;}
+  const ok=new Set(sizesOf('botte').map(z=>z.replace(/ cm$/,''))),r=[...new Set(hit.map(o=>o.v))].filter(z=>ok.has(z));r.fromMp=fromMp&&r.length?mp0(L):0;r.us=SKI?[]:[...new Set(L.filter(o=>o.p==='us').map(o=>o.v))].filter(z=>ok.has(z));return r;}
 const mp0=L=>{const o=L.find(x=>x.p==='mp'||(+x.v>=20&&+x.v<=33.5));return o?o.v:0;};
 /* chiffres lus → tailles possibles (le point est souvent perdu : 295 = 29.5, 95 = 9.5) */
 const sizeGuess=t=>{if(!t)return [];const o=new Set([t]);if(/^\d{2,3}$/.test(t)&&/5$/.test(t))o.add(t.slice(0,-1)+'.5');const ok=new Set(sizesOf('botte').map(z=>z.replace(/ cm$/,'')));return [...o].filter(z=>ok.has(z));}; /* seulement une vraie taille */
@@ -2643,7 +2648,8 @@ async function readLabel(src,w){await w.setParameters({tessedit_pageseg_mode:'11
     const tz=tableSz((data&&data.text||'')+' '+big2);tz.forEach(z=>{if(!boxSz.includes(z))boxSz.unshift(z);}); /* taille du tableau US/EU/UK/MP */
     big2=big2.trim();const big=[big2,...bigL.map(l=>l.t)].filter(Boolean).join(' ');
     const text=((data&&data.text||'').trim()+(big2?' \n'+big2:'')+(boxSz.length?' \n'+boxSz.join(' '):'')).trim();
-    let m=ocrMatch(text,big,boxSz);if(tz.fromMp){const g=m.filter(x=>norm(x.a.taille)===String(+tz.fromMp-(x.a.genre==='F'?17:18)));if(g.length)m=g;} /* US déduite de la MP : homme MP−18, femme MP−17 */
+    let m=ocrMatch(text,big,boxSz);if(tz.fromMp){const g=m.filter(x=>x.a.modele===m[0].a.modele&&norm(x.a.taille)===String(+tz.fromMp-(x.a.genre==='F'?17:18)));if(g.length)m=g;} /* US déduite de la MP : homme MP−18, femme MP−17 */
+    else if(tz.us&&tz.us.length){const g=m.filter(x=>x.a.modele===m[0].a.modele&&tz.us.includes(norm(x.a.taille)));if(g.length)m=g;} /* « US 7 » écrit sur l'étiquette : cette taille d'abord */
     const good=((data&&data.blocks)||[]).flatMap(b=>(b.paragraphs||[]).flatMap(p=>(p.lines||[]).flatMap(l=>l.words||[]))).filter(x=>x.confidence>=75&&/[a-z]{3,}|\d{2,}/i.test(x.text||'')).length; /* mots nets : la photo est à l'endroit */
     return {good,score:m.length?m[0].sc:0,sure:!!(m.length&&m[0].zh&&new Set(m.map(x=>norm(x.a.taille))).size===1),scan:{text,big,boxSz,fromMp:tz.fromMp||0,ids:m.map(x=>x.a.id),sc:Object.fromEntries(m.map(x=>[x.a.id,Math.round(x.sc*10)/10])),conf:Math.round(data&&data.confidence||0)}};}}
 function scanBox(){const sc=st.pkScan;if(!sc)return '';
