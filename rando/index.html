@@ -2733,6 +2733,7 @@ function pickGo(){const pk=st.pk||{},L=Object.entries(pk).map(([id,k])=>[art(id)
   notify('entrepot',`Pick-up : ${who} a pris ${n} boîte${n>1?'s':''} (${L.slice(0,3).map(([a])=>`${a.marque} ${a.modele} ${szLbl(a.type,a.taille)} en ${a.emp}`).join(', ')}${L.length>3?'…':''})`);
   pushMeta={kind:'pickup',ref:String(o.id),label:'Pick-up de '+who};save();st.pk={};render();
   toast(`<b>Noté : ${n} boîte${n>1?'s':''}</b> retirée${n>1?'s':''} du stock. L'entrepôt est prévenu.`);}
+const PKU_MS=7*864e5; /* un pick-up peut être annulé (boîtes remises en stock) pendant 7 jours : ex. pris le dimanche, retour rangé le mercredi */
 function pickUndo(id){const o=S.orders.find(x=>String(x.id)===String(id)&&x.pickup);if(!o){toast('Pick-up introuvable');return;}
   o.lines.forEach(l=>{const a=art(l.aid);if(a)a.qty=qOf(a)+doneOf(l);});S.orders=S.orders.filter(x=>x!==o);
   const back=o.lines.map(l=>[art(l.aid),doneOf(l)]).filter(([a,q])=>a&&q>0),nb=back.reduce((t,[,q])=>t+q,0);
@@ -2753,7 +2754,7 @@ function shopOrder(o){
       ${o.status==='demandee'?`<button type="button" class="btn danger${st.armed==='ocan'+o.id?' armed':''}" data-act="ocancel" data-o="${o.id}">${st.armed==='ocan'+o.id?'Confirmer : annuler #'+onum(o):'✕ Annuler la commande'}</button>`
         :o.status==='prep'?`<small class="opt">En préparation à l'entrepôt : pour annuler, prévenez-les.</small>`:''}
       ${o.status==='prete'?`<button type="button" class="btn primary" data-act="ost" data-o="${o.id}" data-v="recue">J'ai reçu la commande</button>`:''}
-      ${o.pickup&&Date.now()-o.at<36e5*12?`<button type="button" class="btn${st.armed==='pku'+o.id?' armed':''}" data-act="pkundo" data-o="${o.id}">${st.armed==='pku'+o.id?'Confirmer : remettre en stock':'↶ Annuler ce pick-up'}</button>`:''}</div></div></div>`;}
+      ${o.pickup&&Date.now()-o.at<PKU_MS?`<button type="button" class="btn${st.armed==='pku'+o.id?' armed':''}" data-act="pkundo" data-o="${o.id}">${st.armed==='pku'+o.id?'Confirmer : remettre en stock':'↶ Annuler ce pick-up'}</button>`:''}</div></div></div>`;}
 function vShopMine(){const mine=S.orders.slice().sort((a,b)=>b.at-a.at);
   const open=mine.filter(o=>o.status!=='recue'),old=mine.filter(o=>o.status==='recue').slice(0,10);
   return `<h2 class="q">Mes commandes</h2>
