@@ -2466,7 +2466,10 @@ function vShopPick(){if(!ocrW&&navigator.onLine!==false)setTimeout(()=>{ocrWorke
       <small class="opt">${pkTest()?'En mode test, l\'appli montre tout ce qu\'elle a lu et sa note pour chaque article.':'Photographiez l\'étiquette de la boîte (modèle, taille, couleur), ou choisissez une photo déjà prise dans la galerie : l\'appli trouve l\'article dans le stock.'}</small>${scanBox()}</div>
     ${basket}${filterBar()}
     ${show?`<div class="count">${sumLine(list,{shop:1})}</div><div class="list">${list.slice(0,MAX).map(row).join('')||'<div class="empty">Rien trouvé.</div>'}</div>${list.length>MAX?`<p class="sub">Les ${MAX} premiers sont affichés : précisez la recherche.</p>`:''}`
-      :'<p class="sub">Tapez une marque, un modèle ou une taille pour trouver la boîte et son emplacement.</p>'}`;}
+      :`<p class="sub">Tapez une marque, un modèle ou une taille pour trouver la boîte et son emplacement.</p>${pkHist()}`}`;}
+/* 30/11/2026 : derniers pick-ups (tous les vendeurs), avec « Annuler ce pick-up » pendant 7 jours */
+function pkHist(){const L=S.orders.filter(o=>o.pickup).sort((a,b)=>b.at-a.at).slice(0,15);if(!L.length)return '';
+  return `<h3 class="sec" style="margin-top:22px">Derniers pick-ups</h3>${L.map(shopOrder).join('')}`;}
 /* ---------- Pick-up : lire l'étiquette sur une photo (texte) et retrouver l'article ----------
    La lecture se fait sur le téléphone (Tesseract, chargé la première fois). Le texte lu est comparé au stock : marque, modèle, taille, couleur. */
 let ocrLib=null;
