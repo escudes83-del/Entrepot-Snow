@@ -806,12 +806,14 @@ const COLOR_SYN=(()=>{const m=new Map();[
 const colorHit=(t,hay)=>{const g=COLOR_SYN.get(t);if(!g)return false;const ws=hay.split(/[^a-z0-9]+/);return g.some(c=>ws.some(w=>w===c||(c.length>3&&w.startsWith(c))));};
 function textMatch(a,q){q=joinCodes(q);
   const toks=norm(q).replace(/(\d),5/g,'$1.5').split(/\s+/).filter(Boolean);if(!toks.length)return true;
-  const sz=toks.filter(isSizeTok),other=toks.filter(t=>!isSizeTok(t));
-  if(sz.length){const full=norm(a.taille).replace(/\s*cm$/,''),parts=full.split('/');if(!sz.some(t=>t===full||parts.includes(t)))return false;}
+  /* 30/11/2026 : une lettre (S, M, L…) n'est une taille que si c'est la taille de l'article ; sinon c'est un mot du modèle (« Hawx Magna 130 S ») */
+  const full=norm(a.taille).replace(/\s*cm$/,''),parts=full.split('/'),isSz=t=>t===full||parts.includes(t),letSz=t=>isSizeTok(t)&&!/^\d/.test(t);
+  const sz=toks.filter(t=>isSizeTok(t)&&!letSz(t)),lt=toks.filter(letSz),other=toks.filter(t=>!isSizeTok(t));
+  if(sz.length&&!sz.some(isSz))return false;
   const hay=norm(`${a.marque} ${a.modele} ${TYPE[a.type]} ${a.type==='fix'?'fix fixation':a.type==='board'?(SKI?'ski skis':'snowboard board planche'):(SKI?'chaussure chaussures botte boots':'botte boots')} ${GENRE[a.genre]} ${a.taille} ${a.annee} ${a.emp} ${ZONE_LBL[zoneOf(a.emp)]||''} ${a.couleur||''} ${serOf(a)} ${a.note}`);
   /* mots entiers, aussi coupés sur la ponctuation : « HV » trouve « HV+ », « GW » trouve « GW/Pro » */
   const words=new Set([...hay.split(/\s+/),...hay.split(/[^a-z0-9.]+/)]);
-  return other.every(t=>(t.length<=2?words.has(t):hay.includes(t))||colorHit(t,hay));}
+  return lt.every(t=>isSz(t)||words.has(t))&&other.every(t=>(t.length<=2?words.has(t):hay.includes(t))||colorHit(t,hay)||(/\d/.test(t)&&/[a-z]/.test(t)&&hay.replace(/[\s/-]+/g,'').includes(t)));} /* « 130s » trouve « 130 S » */
 /* compte en pièces (paires), comme le total affiché et l'appli magasin */
 function facet(skip,get){const Q=role==='magasin'?availOf:qOf,m=new Map();S.articles.filter(a=>matches(a,skip)).forEach(a=>{const k=String(get(a)??'');if(k)m.set(k,(m.get(k)||0)+Q(a));});return m;}
 /* total d'une recherche : modèles et pièces (au magasin : disponibles, avec ce qui est déjà en commande) */
