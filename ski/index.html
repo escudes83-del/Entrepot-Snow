@@ -2158,9 +2158,9 @@ const DIM_GROUPS=RANDO?{ED1:['Racks ED 1-ED 2 · niveau 1 (skis debout)','Profon
 const DIM_SECS=RANDO?[
   ['➡ Entrée · ED 1 et ED 2','Contre le mur de l’entrée. Niveau 1 : skis debout ; niveaux 2 et 3 : boîtes.',
     [['ED1','Niveau 1 (skis debout)'],['ED2','Niveau 2 (boîtes)'],['ED3','Niveau 3 (boîtes, haut)']]],
-  ['🅰 Rangée A · A 1 à A 6 (face à ED 1, double face)','Racks de la même taille que ED (362 × 117), perpendiculaires au mur de l’entrée, 4 niveaux, <b>double face</b> (côté snow AG + côté allée AD, chacun son stock) : mesurez la <b>profondeur totale</b>. <b>Hauteurs à mesurer.</b>',
+  ['🅰 Rangée A · A 1 à A 6 (face à ED 1, double face)','Racks comme les racks W du ski (243 cm de long, 108 cm par face), perpendiculaires au mur de l’entrée, 4 niveaux, <b>double face</b> (côté snow AG + côté allée AD, chacun son stock) : mesurez la <b>profondeur totale</b>. <b>Hauteurs à mesurer.</b>',
     [['RA1','Niveau 1 (bas)'],['RA2','Niveau 2'],['RA3','Niveau 3'],['RA4','Niveau 4 (haut)']]],
-  ['🅱 Rangée B · B 1 à B 4 (face à ED 2, double face)','4 racks de la même taille que ED (362 × 117), 4 niveaux, <b>double face</b> (côté allée BG + côté mur BD, chacun son stock) : mesurez la <b>profondeur totale</b>. <b>Hauteurs à mesurer.</b>',
+  ['🅱 Rangée B · B 1 à B 4 (face à ED 2, double face)','4 racks comme les racks W du ski (243 cm de long, 108 cm par face), 4 niveaux, <b>double face</b> (côté allée BG + côté mur BD, chacun son stock) : mesurez la <b>profondeur totale</b>. <b>Hauteurs à mesurer.</b>',
     [['RB1','Niveau 1 (bas)'],['RB2','Niveau 2'],['RB3','Niveau 3'],['RB4','Niveau 4 (haut)']]]
 ]:SKI?[
   ['👩 Racks femme · W1 à W6','Racks <b>double face</b>, mesurez <b>une face</b>. <b>Côté ski</b> : niveaux 1 à 4, tout au ski. <b>Côté snow</b> : niveaux 3 et 4 au ski (sauf W5) ; <b>W5 niveaux 3-4</b> et <b>W1 niveaux 1-2</b> côté snow sont au <b>rayon snow</b>.',
@@ -2187,7 +2187,7 @@ const POSE={plat:'À plat',tranche:'Sur la tranche',mixte:'À plat devant + sur 
 const dims=()=>{const d=S.dims=S.dims||{};d.locs=d.locs||{};
   if(SKI&&!RANDO&&!d.locs.EN2){d.locs.EN1=d.locs.EN1||{L:244,P:76,H:180};d.locs.EN2={L:244,P:76,H:49};d.locs.EN3=d.locs.EN3||{L:244,P:76,H:49};} /* rack de l'entrée : 244 × 76 × 49 ; niveau 1 haut pour les skis debout */
   if(RANDO&&!d.locs.ED1){d.locs.ED1={L:362,P:117,H:188};d.locs.ED2=d.locs.ED2||{L:362,P:117,H:80};d.locs.ED3=d.locs.ED3||{L:362,P:117,H:80};} /* reprises des mesures du ski */
-  if(RANDO&&!d.locs.RB1)[1,2,3,4].forEach(l=>{d.locs['RB'+l]=d.locs['RB'+l]||{L:362,P:117};d.locs['RA'+l]=d.locs['RA'+l]||{L:362,P:117};}); /* longueur et profondeur connues, hauteurs à mesurer */ /* ED1-ED2 : 3 niveaux (1 skis debout, 2 et 3 boîtes) */ /* ED1 et ED2 : 362 × 117 ; niveau 1 skis (188), niveau 2 boîtes (80) */
+  if(RANDO)[1,2,3,4].forEach(l=>['RA','RB'].forEach(z=>{const o=d.locs[z+l]=d.locs[z+l]||{};if(!o.L||(o.L===362&&o.P===117)){o.L=243;o.P=216;}})); /* 30/11/2026 : longueur et profondeur des racks W du ski (243 cm ; 108 cm par face, donc 216 au total) ; hauteurs à mesurer : sans hauteur, l'appli accepte toutes les quantités */ /* longueur et profondeur connues, hauteurs à mesurer */ /* ED1-ED2 : 3 niveaux (1 skis debout, 2 et 3 boîtes) */ /* ED1 et ED2 : 362 × 117 ; niveau 1 skis (188), niveau 2 boîtes (80) */
   /* ancien groupe « milieu niveaux 1 et 2 » : ses mesures sont reprises pour les niveaux 1 et 2, séparés */
   if(d.locs.M12){['M1','M2'].forEach(k=>{if(!d.locs[k])d.locs[k]={...d.locs.M12};});delete d.locs.M12;}
   if(d.over)Object.keys(d.over).forEach(e=>{if(/^M[GD]\d/.test(e)){const m=e.replace(/^M[GD]/,'M');if(!d.over[m])d.over[m]=d.over[e];delete d.over[e];}});d.over=d.over||{};d.boxes=d.boxes||[];return d;};
@@ -2624,9 +2624,14 @@ async function pickPhoto(file){if(!file)return;st.pkScan={busy:true};st.pkTodo=f
     /* étiquette de travers (photo en portrait, boîte couchée) : si rien n'est trouvé, on relit la photo tournée d'un quart de tour, dans un sens puis dans l'autre.
        Article trouvé avec des mots bien lus : la photo est dans le bon sens, inutile de la tourner (même si la taille n'est pas sûre) */
     for(const rot of [0,-90,90,180]){const r=await readLabel(rot?rotImg(src,rot):src,w);if(!best||r.score>best.score)best=r;if(best.score>=11&&(best.sure||best.good>=2))break;}
-    st.pkScan=best.scan;}
+    st.pkScan=best.scan;try{st.pkScan.q=photoQ(src);}catch(e){}}
   catch(e){console.warn('Lecture étiquette',e);ocrReset();st.pkScan={err:true};}
   render();}
+/* qualité de la photo (30/11/2026) : trop sombre ou floue → on le dit, seulement si la lecture a échoué. Seuils réglés sur les 189 photos d'essai */
+function photoQ(img){const k=Math.min(1,400/Math.max(img.width,img.height)),w=Math.max(3,Math.round(img.width*k)),h=Math.max(3,Math.round(img.height*k)),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(img,0,0,w,h);const d=x.getImageData(0,0,w,h).data,g=new Float32Array(w*h);let s=0;for(let i=0;i<w*h;i++){g[i]=.299*d[i*4]+.587*d[i*4+1]+.114*d[i*4+2];s+=g[i];}
+  const m=s/(w*h),p95=[...g].sort((a,b)=>a-b)[Math.floor(w*h*.95)];let l=0,n=0;for(let y=1;y<h-1;y++)for(let X=1;X<w-1;X++){const i=y*w+X,v=4*g[i]-g[i-1]-g[i+1]-g[i-w]-g[i+w];l+=v*v;n++;}const lap=Math.sqrt(l/n);
+  return m<60||p95<125?'sombre':lap<12?'floue':'';}
+const Q_TIP={sombre:'La photo est <b>trop sombre</b> : approchez-vous de la lumière (ou allumez la lampe du téléphone) et reprenez-la.',floue:'La photo est <b>floue</b> : tenez le téléphone immobile, à 20-30 cm de l’étiquette, touchez l’écran pour faire la mise au point et reprenez-la.'};
 function rotImg(img,deg){const c=document.createElement('canvas'),q=Math.abs(deg)%180===90;c.width=q?img.height:img.width;c.height=q?img.width:img.height;const x=c.getContext('2d');x.translate(c.width/2,c.height/2);x.rotate(deg*Math.PI/180);x.drawImage(img,-img.width/2,-img.height/2);return c;}
 async function readLabel(src,w){await w.setParameters({tessedit_pageseg_mode:'11',tessedit_char_whitelist:''});
   {const wbImg=await labelWB(src),cv=document.createElement('canvas');{const k=Math.min(1,1600/Math.max(wbImg.width,wbImg.height));cv.width=Math.round(wbImg.width*k);cv.height=Math.round(wbImg.height*k);const x=cv.getContext('2d');x.imageSmoothingQuality='high';x.filter='grayscale(1) contrast(1.4)';x.drawImage(wbImg,0,0,cv.width,cv.height);} /* réduction douce : une grande photo de téléphone reste nette */ /* lumière corrigée (photo sombre ou jaune) *//* texte épars : lit aussi le modèle écrit en très grand */
@@ -2660,8 +2665,8 @@ function scanBox(){const sc=st.pkScan;if(!sc)return '';
   if(sc.err)return `<div class="alert warn">La photo n'a pas pu être lue (connexion ?). Réessayez, ou cherchez l'article ci-dessous.</div>`;
   const L=(sc.ids||[]).map(art).filter(a=>a&&qOf(a)>0),lu=esc((sc.text||'').replace(/\s+/g,' ').slice(0,90));
   const tok=new Set(norm(sc.text||'').replace(/,/g,'.').split(/[^a-z0-9./]+/)),sizeOk=L.some(a=>tok.has(norm(a.taille).replace(/\s*cm$/,''))),sizeSeen=[...tok].some(w=>sizesOf('botte').some(z=>norm(z).replace(/\s*cm$/,'')===w));
-  return `<div class="scanres">${pkTest()?`<div class="pktxt"><b>Écrit en grand (pris pour le modèle)</b> : « ${esc(sc.big||'')} »${(sc.boxSz||[]).length?` · <b>taille lue</b> : ${esc(sc.boxSz.join(' / '))}`:''}</div>`:`<div class="opt">Lu : « ${lu||'…'} »</div>`}${L.length&&sc.fromMp?`<div class="alert warn sm">Taille US illisible : déduite de la MP ${esc(sc.fromMp)} (US ${+sc.fromMp-18} homme, US ${+sc.fromMp-17} femme). Vérifiez avant de prendre.</div>`:''}${L.length&&!sizeOk?`<div class="alert warn sm">${sizeSeen?'La taille lue sur l’étiquette n’est pas en stock (ou mal lue)':'La taille n’a pas pu être lue sur la photo'} : vérifiez la taille sur l'étiquette avant de prendre.</div>`:''}${L.length?L.map((a,i)=>`<div class="row pkrow${i?'':' on'}"><span class="code">${esc(a.emp)}</span><div class="main"><div class="t">${esc(artName(a))}${brandSeen(a)?'':' <small class="opt">(marque déduite du modèle)</small>'}</div><div class="d">${esc(GENRE[a.genre]||'')} · <b>${esc(szLbl(a.type,a.taille))}</b>${a.couleur?' · '+esc(a.couleur):''} · ${qOf(a)} en stock${pkTest()&&sc.sc?` · <b>note ${sc.sc[a.id]}</b>`:''}</div></div>
-      <div class="acts"><button type="button" class="btn sm${i?'':' primary'}" data-act="pkscan" data-id="${a.id}">${(st.pk||{})[a.id]?'✓ Ajoutée':'Je prends'}</button></div></div>`).join(''):`<div class="alert warn">Article non reconnu. Reprenez la photo bien en face et nette, ou cherchez-le ci-dessous.</div>`}
+  return `<div class="scanres">${pkTest()?`<div class="pktxt"><b>Écrit en grand (pris pour le modèle)</b> : « ${esc(sc.big||'')} »${(sc.boxSz||[]).length?` · <b>taille lue</b> : ${esc(sc.boxSz.join(' / '))}`:''}</div>`:`<div class="opt">Lu : « ${lu||'…'} »</div>`}${L.length&&sc.fromMp?`<div class="alert warn sm">Taille US illisible : déduite de la MP ${esc(sc.fromMp)} (US ${+sc.fromMp-18} homme, US ${+sc.fromMp-17} femme). Vérifiez avant de prendre.</div>`:''}${L.length&&!sizeOk?`<div class="alert warn sm">${sizeSeen?'La taille lue sur l’étiquette n’est pas en stock (ou mal lue)':'La taille n’a pas pu être lue sur la photo'} : vérifiez la taille sur l'étiquette avant de prendre.${Q_TIP[sc.q]?' '+Q_TIP[sc.q]:''}</div>`:''}${L.length?L.map((a,i)=>`<div class="row pkrow${i?'':' on'}"><span class="code">${esc(a.emp)}</span><div class="main"><div class="t">${esc(artName(a))}${brandSeen(a)?'':' <small class="opt">(marque déduite du modèle)</small>'}</div><div class="d">${esc(GENRE[a.genre]||'')} · <b>${esc(szLbl(a.type,a.taille))}</b>${a.couleur?' · '+esc(a.couleur):''} · ${qOf(a)} en stock${pkTest()&&sc.sc?` · <b>note ${sc.sc[a.id]}</b>`:''}</div></div>
+      <div class="acts"><button type="button" class="btn sm${i?'':' primary'}" data-act="pkscan" data-id="${a.id}">${(st.pk||{})[a.id]?'✓ Ajoutée':'Je prends'}</button></div></div>`).join(''):`<div class="alert warn">Article non reconnu. ${Q_TIP[sc.q]||'Reprenez la photo bien en face et nette.'} Sinon, cherchez-le ci-dessous.</div>`}
     ${scanTodo(L.length)}<button type="button" class="btn sm ghost" data-act="pkscanx">Fermer</button></div>`;}
 /* ---------- Photos « à traiter » : la boîte n'est pas reconnue, le magasin la prend quand même ; l'entrepôt retrouve l'article plus tard ---------- */
 function scanTodo(n){if(!PK_IMG)return '';
@@ -3406,7 +3411,7 @@ async function cloudStart(){
     const [app,auth,fs]=await Promise.all([import(FBU+'firebase-app.js'),import(FBU+'firebase-auth.js'),import(FBU+'firebase-firestore.js')]);
     const a=app.initializeApp(FB_CONFIG);
     await auth.signInAnonymously(auth.getAuth(a));
-    const db=fs.getFirestore(a);Object.assign(cloud,{fs,db,on:true});
+    let db;/* 30/11/2026 : copie du stock gardée sur l'appareil ; en rouvrant l'appli peu après, Firestore ne refacture que ce qui a changé (quota gratuit) */try{db=fs.initializeFirestore(a,{localCache:fs.persistentLocalCache({tabManager:fs.persistentMultipleTabManager()})});}catch(e){console.warn('Cache local',e);db=fs.getFirestore(a);}Object.assign(cloud,{fs,db,on:true});
     const unreadIds=()=>new Set(unread().map(n=>String(n.id)));
     /* passage à l'ancien format (tout le stock dans cfg/stock) → un document par article, une seule fois */
     let cfgArts=null,artsSeen=false,migrating=false;
@@ -3419,6 +3424,7 @@ async function cloudStart(){
       cloud.noCfg=false;cloud.empty=false;cloud.sent.stock='';cloudPush();softRender();};
     /* réglages (listes, mesures, mot de passe) */
     fs.onSnapshot(fs.doc(db,C('cfg'),'stock'),snap=>{
+      if(!snap.exists()&&snap.metadata.fromCache)return; /* pas encore en cache : on attend le serveur */
       if(!snap.exists()){cloud.empty=true;cloud.noCfg=true;cfgBoot();softRender();return;}
       cloud.empty=false;cloud.noCfg=false;
       const o=JSON.parse(snap.data().json);
@@ -3437,6 +3443,7 @@ async function cloudStart(){
     },cloudErr);
     /* articles : un document chacun */
     fs.onSnapshot(fs.collection(db,C('arts')),qs=>{
+      if(qs.metadata.fromCache&&qs.empty)return; /* cache vide : on attend le serveur */
       const m=new Map();qs.forEach(d=>m.set(d.id,d.data().json));artsSeen=true;
       const first=!cloud.sent.arts;
       if(!m.size){if(cfgArts&&cfgArts.length){tryMigrate();return;}if(first&&S.articles.length)return; /* base vide : on attend le bouton « Envoyer » */}
