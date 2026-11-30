@@ -2742,8 +2742,15 @@ function pickUndo(id){const o=S.orders.find(x=>String(x.id)===String(id)&&x.pick
   const back=o.lines.map(l=>[art(l.aid),doneOf(l)]).filter(([a,q])=>a&&q>0),nb=back.reduce((t,[,q])=>t+q,0);
   notify('entrepot',`Pick-up #${onum(o)} annulé par ${me()||'le magasin'} : ${back.length?back.slice(0,3).map(([a,q])=>`${q>1?q+' × ':''}${a.marque} ${a.modele} ${szLbl(a.type,a.taille)} en ${a.emp}`).join(', ')+(back.length>3?'…':'')+` (${nb} boîte${nb>1?'s':''} remise${nb>1?'s':''} en stock)`:'les boîtes sont remises en stock'}`);
   /* 30/11/2026 : message qui reste sur le téléphone : où reposer chaque boîte */
-  pkBackSet(back.map(([a,q])=>({n:`${a.marque} ${a.modele}`,z:szLbl(a.type,a.taille),c:a.couleur||'',e:a.emp,q})));st.tab='mine';
+  {const L=st.pkBack||pkBackGet();back.forEach(([a,q])=>{const n=`${a.marque} ${a.modele}`,z=szLbl(a.type,a.taille),x=L.find(y=>y.e===a.emp&&y.n===n&&y.z===z);if(x)x.q+=q;else L.push({n,z,c:a.couleur||'',e:a.emp,q});});pkBackSet(L);}st.tab='mine'; /* ajouté aux boîtes déjà à reposer */
   pushMeta={kind:'undo',label:'Pick-up annulé'};save();render();try{scrollTo(0,0);}catch(e){}toast('<b>Pick-up annulé</b> : reposez les boîtes à leur emplacement d’origine');}
+/* 30/11/2026 : rendre UNE boîte d'un pick-up (le client a gardé le reste) ; si plus rien n'est pris, le pick-up disparaît */
+function pickReturn1(id,i){const o=S.orders.find(x=>String(x.id)===String(id)&&x.pickup),l=o&&o.lines[i];if(!l||!(l.qty>0)){toast('Déjà rendu');return;}
+  const a=art(l.aid);if(a)a.qty=qOf(a)+1;l.qty--;l.done=Math.max(0,doneOf(l)-1);l.ret=(l.ret||0)+1;
+  const left=o.lines.reduce((t,x)=>t+(x.qty||0),0);if(!left)S.orders=S.orders.filter(x=>x!==o);
+  if(a){notify('entrepot',`Pick-up #${onum(o)} : 1 boîte rendue par ${me()||'le magasin'} : ${a.marque} ${a.modele} ${szLbl(a.type,a.taille)} en ${a.emp} (remise en stock)`);
+    const L=st.pkBack||pkBackGet(),x=L.find(y=>y.e===a.emp&&y.n===`${a.marque} ${a.modele}`&&y.z===szLbl(a.type,a.taille));if(x)x.q++;else L.push({n:`${a.marque} ${a.modele}`,z:szLbl(a.type,a.taille),c:a.couleur||'',e:a.emp,q:1});pkBackSet(L);}
+  st.tab='mine';pushMeta={kind:'undo',label:'Pick-up : 1 boîte rendue'};save();render();try{scrollTo(0,0);}catch(e){}toast('<b>1 boîte rendue</b> : reposez-la à son emplacement d’origine');}
 const PKB_KEY='pkBack-'+(RANDO?'rando':SKI?'ski':'snow');
 function pkBackGet(){try{return JSON.parse(localStorage.getItem(PKB_KEY)||'[]');}catch(e){return [];}}
 function pkBackSet(L){try{if(L&&L.length)localStorage.setItem(PKB_KEY,JSON.stringify(L));else localStorage.removeItem(PKB_KEY);}catch(e){}st.pkBack=L&&L.length?L:null;}
@@ -2753,10 +2760,11 @@ function pkBackBox(){const L=st.pkBack||(st.pkBack=pkBackGet().length?pkBackGet(
     <button type="button" class="btn primary block" style="margin-top:12px" data-act="pkbackok">✓ C'est rangé</button></div>`;}
 function shopOrder(o){
   const live=o.status==='demandee'||o.status==='prep';
-  const lines=o.lines.map(l=>{const a=l.aid&&art(l.aid);
+  const lines=o.lines.map((l,i)=>{const a=l.aid&&art(l.aid);
     const name=a?`${a.marque} ${a.modele} · ${GENRE[a.genre]} · ${szLbl(a.type,a.taille)}${a.couleur?' · '+a.couleur:''}`:`« ${l.txt} »`;
     const fin=l.st==='ok'||l.st==='rupture',d=doneOf(l);
-    if(o.pickup)return `<div class="oline"><b class="qbig">×${l.qty}</b><span>${esc(name)}${a?`<br><small>pris en <b>${esc(a.emp)}</b></small>`:''}</span></div>`;
+    if(o.pickup){const k='pkr'+o.id+'-'+i,many=o.lines.reduce((t,x)=>t+(x.qty||0),0)>1,can=many&&l.qty>0&&a&&Date.now()-o.at<PKU_MS;
+      return `<div class="oline"><b class="qbig">×${l.qty}</b><span>${esc(name)}${a?`<br><small>pris en <b>${esc(a.emp)}</b>${l.ret?` · <b>${l.ret} rendue${l.ret>1?'s':''}</b>`:''}</small>`:''}</span>${can?`<button type="button" class="btn sm${st.armed===k?' armed':''}" data-act="pkret1" data-o="${o.id}" data-i="${i}">${st.armed===k?'Confirmer':'↶ Rendre 1'}</button>`:''}</div>`;}
     return `<div class="oline"><b class="qbig">×${l.qty}</b><span>${esc(name)}${fin?`<br><small>${l.qty} demandée${l.qty>1?'s':''} · <b>${d} préparée${d>1?'s':''}</b></small>`:l.st==='cours'?'<br><small>En cours de préparation</small>':''}</span>${fin?`<span class="pill ln-${d<l.qty?'rupture':'ok'}">${d}/${l.qty}</span>`:''}</div>`;}).join('');
   return `<div class="order o-${o.status}"><div class="order-h" style="cursor:default"><span class="num">#${onum(o)}</span>
       <span class="main"><span class="count">${fmtDT(o.at)}${o.editedAt?` · corrigée à ${new Date(o.editedAt).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}`:''}</span></span>
@@ -3204,6 +3212,7 @@ document.addEventListener('click',e=>{
       scanClose(t.dataset.id,{none:true}).then(ok=>{if(ok){cloud.scans=(cloud.scans||[]).filter(x=>x.id!==t.dataset.id);render();toast('Photo classée : rien retiré du stock.');}});break;}
     case'pkclear':st.pk={};render();break;
     case'pkgo':pickGo();break;
+    case'pkret1':{const k='pkr'+t.dataset.o+'-'+t.dataset.i;if(st.armed!==k){st.armed=k;render();break;}st.armed=null;pickReturn1(t.dataset.o,+t.dataset.i);break;}
     case'pkbackok':pkBackSet(null);render();break;
     case'pkundo':{const id=t.dataset.o;if(st.armed!=='pku'+id){st.armed='pku'+id;render();break;}st.armed=null;pickUndo(id);break;}
     case'undoask':undoAsk();break;
