@@ -804,16 +804,19 @@ const COLOR_SYN=(()=>{const m=new Map();[
 ].forEach(g=>g.forEach(w=>m.set(w,g)));return m;})();
 /* un mot de couleur : cherché au début des mots de la fiche (Black/Pink → black, pink), dans les deux langues */
 const colorHit=(t,hay)=>{const g=COLOR_SYN.get(t);if(!g)return false;const ws=hay.split(/[^a-z0-9]+/);return g.some(c=>ws.some(w=>w===c||(c.length>3&&w.startsWith(c))));};
-function textMatch(a,q){q=joinCodes(q);
+/* 30/11/2026 : la recherche essaie la requête avec et sans les codes collés (« W 25.5 » peut être un emplacement ou « … W » + taille) */
+function textMatch(a,q){const j=joinCodes(q);return textMatch1(a,j)||(j!==q&&textMatch1(a,q));}
+function textMatch1(a,q){
   const toks=norm(q).replace(/(\d),5/g,'$1.5').split(/\s+/).filter(Boolean);if(!toks.length)return true;
-  /* 30/11/2026 : une lettre (S, M, L…) n'est une taille que si c'est la taille de l'article ; sinon c'est un mot du modèle (« Hawx Magna 130 S ») */
-  const full=norm(a.taille).replace(/\s*cm$/,''),parts=full.split('/'),isSz=t=>t===full||parts.includes(t),letSz=t=>isSizeTok(t)&&!/^\d/.test(t);
-  const sz=toks.filter(t=>isSizeTok(t)&&!letSz(t)),lt=toks.filter(letSz),other=toks.filter(t=>!isSizeTok(t));
-  if(sz.length&&!sz.some(isSz))return false;
   const hay=norm(`${a.marque} ${a.modele} ${TYPE[a.type]} ${a.type==='fix'?'fix fixation':a.type==='board'?(SKI?'ski skis':'snowboard board planche'):(SKI?'chaussure chaussures botte boots':'botte boots')} ${GENRE[a.genre]} ${a.taille} ${a.annee} ${a.emp} ${ZONE_LBL[zoneOf(a.emp)]||''} ${a.couleur||''} ${serOf(a)} ${a.note}`);
   /* mots entiers, aussi coupés sur la ponctuation : « HV » trouve « HV+ », « GW » trouve « GW/Pro » */
-  const words=new Set([...hay.split(/\s+/),...hay.split(/[^a-z0-9.]+/)]);
-  return lt.every(t=>isSz(t)||words.has(t))&&other.every(t=>(t.length<=2?words.has(t):hay.includes(t))||colorHit(t,hay)||(/\d/.test(t)&&/[a-z]/.test(t)&&hay.replace(/[\s/-]+/g,'').includes(t)));} /* « 130s » trouve « 130 S » */
+  const W=x=>new Set([...x.split(/\s+/),...x.split(/[^a-z0-9.]+/)]),words=W(hay),mw=W(norm(`${a.marque} ${a.modele} ${a.note||''}`)),flat=hay.replace(/[\s/+.-]+/g,'');
+  /* une taille (25.5, 8, S, M…) ne filtre que si ce n'est pas un mot du modèle : « Pure 85 » cherche le modèle, pas la taille 85 ; « Hawx Magna 130 S » : S n'est pas une taille */
+  const full=norm(a.taille).replace(/\s*cm$/,''),parts=full.split('/'),isSz=t=>t===full||parts.includes(t);
+  const sz=toks.filter(t=>isSizeTok(t)&&!mw.has(t)),other=toks.filter(t=>!isSizeTok(t)||mw.has(t));
+  const nSz=sz.filter(t=>/^\d/.test(t)),lSz=sz.filter(t=>!/^\d/.test(t));
+  if(nSz.length&&!nSz.some(isSz))return false; /* plusieurs tailles tapées (« sage 7 8 ») : l'une ou l'autre */
+  return lSz.every(t=>isSz(t)||words.has(t))&&other.every(t=>(t.length<=2?words.has(t):hay.includes(t))||colorHit(t,hay)||(t.length>=4&&flat.includes(t.replace(/[/+.-]+/g,''))));} /* mots collés : « 130s », « hawxprime », « allspeed » */
 /* compte en pièces (paires), comme le total affiché et l'appli magasin */
 function facet(skip,get){const Q=role==='magasin'?availOf:qOf,m=new Map();S.articles.filter(a=>matches(a,skip)).forEach(a=>{const k=String(get(a)??'');if(k)m.set(k,(m.get(k)||0)+Q(a));});return m;}
 /* total d'une recherche : modèles et pièces (au magasin : disponibles, avec ce qui est déjà en commande) */
