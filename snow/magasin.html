@@ -2769,14 +2769,16 @@ const BACK_STEPS=[36e5,864e5,2*864e5,3*864e5];
 function backAdd(a,q,o){S.backs=S.backs||[];const n=`${a.marque} ${a.modele}`,z=szLbl(a.type,a.taille),x=S.backs.find(y=>y.e===a.emp&&y.n===n&&y.z===z);
   if(x){x.q+=q;x.at=Date.now();x.r=0;}else S.backs.push({id:Date.now()+'_'+Math.random().toString(36).slice(2,6),at:Date.now(),by:me()||'',o:o?onum(o):'',n,z,c:a.couleur||'',e:a.emp,q});}
 function backDone(id){const n0=(S.backs||[]).length;S.backs=(S.backs||[]).filter(x=>id&&String(x.id)!==String(id));if(S.backs.length===n0)return;save();render();{const n=S.backs.reduce((t,x)=>t+x.q,0);toast(n?'✓ Noté. Il reste '+n+(n>1?' boîtes':' boîte')+' à reposer':'✓ Tout est rangé');}}
-function backRemind(){if(!cloud.on||!cloud.sent.backs||!(S.backs||[]).length)return;const now=Date.now(),due=[];
+/* 01/12/2026 : pas de rappel du dimanche 16h00 au mercredi 11h00, ni le soir de 20h00 à 8h00 : le rappel attend et part une seule fois à la reprise */
+function backQuiet(d=new Date()){const j=d.getDay(),h=d.getHours()+d.getMinutes()/60;return h>=20||h<8||(j===0&&h>=16)||j===1||j===2||(j===3&&h<11);}
+function backRemind(){if(!cloud.on||!cloud.sent.backs||!(S.backs||[]).length||backQuiet())return;const now=Date.now(),due=[];
   S.backs.forEach(x=>{const k=BACK_STEPS.filter(t=>now-x.at>=t).length;if(k>(x.r||0)){x.r=k;due.push(x);}});if(!due.length)return;
   const nb=due.reduce((t,x)=>t+x.q,0),txt=`Rappel pick-up : ${nb} boîte${nb>1?'s':''} rendue${nb>1?'s':''} pas encore rangée${nb>1?'s':''} : ${due.slice(0,3).map(x=>`${x.q>1?x.q+' × ':''}${x.n} ${x.z} en ${x.e}`).join(', ')}${due.length>3?'…':''}`;
   notify('entrepot',txt);save();softRender();if(role==='magasin'){toast(`⏰ <b>${esc(txt)}</b>`,true);try{navigator.vibrate&&navigator.vibrate([200,100,200]);}catch(e){}}}
 setInterval(backRemind,60000);
 function pkBackBox(){const L=(S.backs||[]).slice().sort((x,y)=>x.at-y.at);if(!L.length)return '';const tot=L.reduce((t,x)=>t+x.q,0);
   return `<div class="alert warn" style="margin-bottom:14px"><b style="font-size:17px">↩ ${tot>1?tot+' boîtes à reposer':'1 boîte à reposer'} à l'emplacement d'origine</b>
-    ${L.map(x=>`<div class="row" style="margin-top:10px;align-items:center"><span class="code" style="font-size:18px">${esc(spc(x.e))}</span><div class="main"><div class="t">${x.q>1?`<b>${x.q} ×</b> `:''}${esc(x.n)} · <b>${esc(x.z)}</b>${x.c?' · '+esc(x.c):''}</div><div class="d">${esc(locLabel(x.e))} · rendue ${esc(ago(x.at))}${x.by?' par '+esc(x.by):''}${x.o?' · pick-up #'+esc(x.o):''}</div></div><button type="button" class="btn sm primary" data-act="pkbackok" data-id="${esc(x.id)}">✓ Rangé</button></div>`).join('')}
+    ${L.map(x=>`<div class="row" style="margin-top:10px;align-items:center"><span class="code" style="font-size:18px">${esc(spc(x.e))}</span><div class="main"><div class="t">${x.q>1?`<b>${x.q} ×</b> `:''}${esc(x.n)} · <b>${esc(x.z)}</b>${x.c?' · '+esc(x.c):''}</div><div class="d">${esc(locLabel(x.e))} · rendue le ${esc(new Date(x.at).toLocaleString('fr-FR',{weekday:'short',day:'numeric',month:'short'}))} à ${esc(new Date(x.at).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}))}${Date.now()-x.at<864e5?' ('+esc(ago(x.at))+')':''}${x.by?' par '+esc(x.by):''}${x.o?' · pick-up #'+esc(x.o):''}</div></div><button type="button" class="btn sm primary" data-act="pkbackok" data-id="${esc(x.id)}">✓ Rangé</button></div>`).join('')}
     ${L.length>1?`<button type="button" class="btn block" style="margin-top:12px" data-act="pkbackall">✓ Tout est rangé</button>`:''}</div>`;}
 function shopOrder(o){
   const live=o.status==='demandee'||o.status==='prep';
