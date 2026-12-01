@@ -744,7 +744,7 @@ function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===1)
   (s.articles||[]).forEach(a=>{if(a.couleur)a.couleur=fixColor(a.couleur);});fixEmps(s.articles);
   if(!s.sizesS)s.sizesS=sizesS();
   return s;}}catch(e){}return seed();}
-let S=load();
+let S=load();if(!Array.isArray(S.backs))S.backs=[];
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}if(typeof cloudPush==='function')cloudPush();}
 let role='magasin'; /* mini-appli magasin : pas d'accès à l'entrepôt */
 const st={tab:'search',q:'',fType:'',fGenre:'',fMarque:'',fModele:'',fAnnee:'',fZone:'',fRack:'',fNiv:'',fCouleur:'',fSerrage:'',fTailles:[],focus:null,focusOrder:null,open:null,armed:null,sh:{step:null,v:{},hist:[],q:1},sq:'',sqType:''};
@@ -805,18 +805,31 @@ const COLOR_SYN=(()=>{const m=new Map();[
 /* un mot de couleur : cherché au début des mots de la fiche (Black/Pink → black, pink), dans les deux langues */
 const colorHit=(t,hay)=>{const g=COLOR_SYN.get(t);if(!g)return false;const ws=hay.split(/[^a-z0-9]+/);return g.some(c=>ws.some(w=>w===c||(c.length>3&&w.startsWith(c))));};
 /* 30/11/2026 : la recherche essaie la requête avec et sans les codes collés (« W 25.5 » peut être un emplacement ou « … W » + taille) */
-function textMatch(a,q){const j=joinCodes(q);return textMatch1(a,j)||(j!==q&&textMatch1(a,q));}
-function textMatch1(a,q){
+function textMatchX(a,q,fz){const j=joinCodes(q);return textMatch1(a,j,fz)||(j!==q&&textMatch1(a,q,fz));}
+/* 30/11/2026 : faute de frappe (« atomik », « hawks », « scala » pour « Sacala ») : si rien ne correspond exactement,
+   la recherche réessaie en acceptant 1 lettre de différence (2 pour les mots de 8 lettres et plus), sans rien demander */
+const FZ=new Map();let FZn=-1,FZa=null;
+function textMatch(a,q){if(!String(q).trim())return true;if(FZn!==S.articles.length||FZa!==S.articles){FZ.clear();FZn=S.articles.length;FZa=S.articles;}
+  let fz=FZ.get(q);if(fz===undefined){fz=!S.articles.some(x=>textMatchX(x,q,false));FZ.set(q,fz);}return textMatchX(a,q,fz);}
+function editDist(a,b,max){if(Math.abs(a.length-b.length)>max)return max+1;const m=a.length,n=b.length;let p2=null,p=Array.from({length:n+1},(_,j)=>j);
+  for(let i=1;i<=m;i++){const c=[i];let lo=i;for(let j=1;j<=n;j++){let v=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));
+    if(p2&&i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])v=Math.min(v,p2[j-2]+1);c[j]=v;if(v<lo)lo=v;}if(lo>max)return max+1;p2=p;p=c;}return p[n];}
+/* un mot tapé ressemble-t-il à un mot de la fiche (mot entier, ou début de mot pendant qu'on tape) ? */
+/* sons proches ramenés à la même écriture : x/ks, c/k/q, ph/f, y/i, lettres doublées (« hawks » = « Hawx », « tecnika » = « Tecnica ») */
+const sonne=w=>w.replace(/ph/g,'f').replace(/ck|q/g,'k').replace(/c/g,'k').replace(/x/g,'ks').replace(/y/g,'i').replace(/(.)\1+/g,'$1');
+function fuzzyHit(t0,words){if(!/^[a-z]{4,}$/.test(t0))return false;const t=sonne(t0),max=t0.length>=8?2:1;
+  for(const w0 of words){if(w0.length<3)continue;const w=sonne(w0);if(editDist(t,w,max)<=max)return true;if(w.length>t.length&&editDist(t,w.slice(0,t.length),max)<=max)return true;}return false;}
+function textMatch1(a,q,fz){
   const toks=norm(q).replace(/(\d),5/g,'$1.5').split(/\s+/).filter(Boolean);if(!toks.length)return true;
   const hay=norm(`${a.marque} ${a.modele} ${TYPE[a.type]} ${a.type==='fix'?'fix fixation':a.type==='board'?(SKI?'ski skis':'snowboard board planche'):(SKI?'chaussure chaussures botte boots':'botte boots')} ${GENRE[a.genre]} ${a.taille} ${a.annee} ${a.emp} ${ZONE_LBL[zoneOf(a.emp)]||''} ${a.couleur||''} ${serOf(a)} ${a.note}`);
   /* mots entiers, aussi coupés sur la ponctuation : « HV » trouve « HV+ », « GW » trouve « GW/Pro » */
-  const W=x=>new Set([...x.split(/\s+/),...x.split(/[^a-z0-9.]+/)]),words=W(hay),mw=W(norm(`${a.marque} ${a.modele} ${a.note||''}`)),flat=hay.replace(/[\s/+.-]+/g,'');
+  const W=x=>new Set([...x.split(/\s+/),...x.split(/[^a-z0-9.]+/)]),words=W(hay),mw=W(norm(`${a.marque} ${a.modele} ${a.note||''}`)),flat=hay.replace(/[\s/+.-]+/g,''),fzw=fz?new Set(norm(`${a.marque} ${a.modele} ${a.note||''}`).split(/[^a-z]+/).filter(Boolean)):null;
   /* une taille (25.5, 8, S, M…) ne filtre que si ce n'est pas un mot du modèle : « Pure 85 » cherche le modèle, pas la taille 85 ; « Hawx Magna 130 S » : S n'est pas une taille */
   const full=norm(a.taille).replace(/\s*cm$/,''),parts=full.split('/'),isSz=t=>t===full||parts.includes(t);
   const sz=toks.filter(t=>isSizeTok(t)&&!mw.has(t)),other=toks.filter(t=>!isSizeTok(t)||mw.has(t));
   const nSz=sz.filter(t=>/^\d/.test(t)),lSz=sz.filter(t=>!/^\d/.test(t));
   if(nSz.length&&!nSz.some(isSz))return false; /* plusieurs tailles tapées (« sage 7 8 ») : l'une ou l'autre */
-  return lSz.every(t=>isSz(t)||words.has(t))&&other.every(t=>(t.length<=2?words.has(t):hay.includes(t))||colorHit(t,hay)||(t.length>=4&&flat.includes(t.replace(/[/+.-]+/g,''))));} /* mots collés : « 130s », « hawxprime », « allspeed » */
+  return lSz.every(t=>isSz(t)||words.has(t))&&other.every(t=>(t.length<=2?words.has(t):hay.includes(t))||colorHit(t,hay)||(t.length>=4&&flat.includes(t.replace(/[/+.-]+/g,'')))||(fz&&fuzzyHit(t,fzw)));} /* mots collés : « 130s », « hawxprime », « allspeed » */
 /* compte en pièces (paires), comme le total affiché et l'appli magasin */
 function facet(skip,get){const Q=role==='magasin'?availOf:qOf,m=new Map();S.articles.filter(a=>matches(a,skip)).forEach(a=>{const k=String(get(a)??'');if(k)m.set(k,(m.get(k)||0)+Q(a));});return m;}
 /* total d'une recherche : modèles et pièces (au magasin : disponibles, avec ce qui est déjà en commande) */
@@ -886,8 +899,8 @@ function render(){SLOTC.clear();updUndo();
   document.querySelectorAll('#tabs button').forEach(b=>{
     if(b.dataset.tab==='orders'||b.dataset.tab==='mine'){const n=unread().length+(b.dataset.tab==='orders'?(cloud.scans||[]).length:0);if(n)b.insertAdjacentHTML('beforeend',`<span class="badge">${n}</span>`);}});
   const v=$('#view');
-  v.innerHTML=role==='magasin'?bell()+(st.tab==='find'?vShopFind():st.tab==='pick'?vShopPick():st.tab==='mine'?vShopMine():vShopCmd())
-    :cloudBanner()+(st.tab==='search'?vSearch():st.tab==='plan'?vPlan():st.tab==='move'?vMove():st.tab==='orders'?vOrders():st.tab==='arr'?vArrivage():vSettings());
+  v.innerHTML=role==='magasin'?bell()+(st.tab==='mine'?'':pkBackBox())+(st.tab==='find'?vShopFind():st.tab==='pick'?vShopPick():st.tab==='mine'?vShopMine():vShopCmd())
+    :cloudBanner()+(st.tab==='search'?vSearch():st.tab==='plan'?vPlan():st.tab==='move'?vMove():st.tab==='orders'?pkBackBox()+vOrders():st.tab==='arr'?vArrivage():vSettings());
   tint(v);spaceCodes(v);spaceCodes(document.querySelector('header'));
   if(role==='entrepot'&&st.tab==='plan'&&p3dOn()){const h=document.getElementById('p3d');if(h)P3D.mount(h,hits());}
 }
@@ -2739,22 +2752,32 @@ function pickUndo(id){const o=S.orders.find(x=>String(x.id)===String(id)&&x.pick
   const back=o.lines.map(l=>[art(l.aid),doneOf(l)]).filter(([a,q])=>a&&q>0),nb=back.reduce((t,[,q])=>t+q,0);
   notify('entrepot',`Pick-up #${onum(o)} annulé par ${me()||'le magasin'} : ${back.length?back.slice(0,3).map(([a,q])=>`${q>1?q+' × ':''}${a.marque} ${a.modele} ${szLbl(a.type,a.taille)} en ${a.emp}`).join(', ')+(back.length>3?'…':'')+` (${nb} boîte${nb>1?'s':''} remise${nb>1?'s':''} en stock)`:'les boîtes sont remises en stock'}`);
   /* 30/11/2026 : message qui reste sur le téléphone : où reposer chaque boîte */
-  {const L=st.pkBack||pkBackGet();back.forEach(([a,q])=>{const n=`${a.marque} ${a.modele}`,z=szLbl(a.type,a.taille),x=L.find(y=>y.e===a.emp&&y.n===n&&y.z===z);if(x)x.q+=q;else L.push({n,z,c:a.couleur||'',e:a.emp,q});});pkBackSet(L);}st.tab='mine'; /* ajouté aux boîtes déjà à reposer */
+  back.forEach(([a,q])=>backAdd(a,q,o));st.tab='mine'; /* ajouté aux boîtes déjà à reposer (liste partagée par tous les téléphones) */
   pushMeta={kind:'undo',label:'Pick-up annulé'};save();render();try{scrollTo(0,0);}catch(e){}toast('<b>Pick-up annulé</b> : reposez les boîtes à leur emplacement d’origine');}
 /* 30/11/2026 : rendre UNE boîte d'un pick-up (le client a gardé le reste) ; si plus rien n'est pris, le pick-up disparaît */
 function pickReturn1(id,i){const o=S.orders.find(x=>String(x.id)===String(id)&&x.pickup),l=o&&o.lines[i];if(!l||!(l.qty>0)){toast('Déjà rendu');return;}
   const a=art(l.aid);if(a)a.qty=qOf(a)+1;l.qty--;l.done=Math.max(0,doneOf(l)-1);l.ret=(l.ret||0)+1;
   const left=o.lines.reduce((t,x)=>t+(x.qty||0),0);if(!left)S.orders=S.orders.filter(x=>x!==o);
   if(a){notify('entrepot',`Pick-up #${onum(o)} : 1 boîte rendue par ${me()||'le magasin'} : ${a.marque} ${a.modele} ${szLbl(a.type,a.taille)} en ${a.emp} (remise en stock)`);
-    const L=st.pkBack||pkBackGet(),x=L.find(y=>y.e===a.emp&&y.n===`${a.marque} ${a.modele}`&&y.z===szLbl(a.type,a.taille));if(x)x.q++;else L.push({n:`${a.marque} ${a.modele}`,z:szLbl(a.type,a.taille),c:a.couleur||'',e:a.emp,q:1});pkBackSet(L);}
+    backAdd(a,1,o);}
   st.tab='mine';pushMeta={kind:'undo',label:'Pick-up : 1 boîte rendue'};save();render();try{scrollTo(0,0);}catch(e){}toast('<b>1 boîte rendue</b> : reposez-la à son emplacement d’origine');}
-const PKB_KEY='pkBack-'+(RANDO?'rando':SKI?'ski':'snow');
+/* 30/11/2026 : boîtes de pick-up rendues, à reposer. Liste EN LIGNE (collection « backs ») : visible sur tous les téléphones
+   du magasin et de l'entrepôt jusqu'à ce que quelqu'un touche « Rangé ». Rappels : 1 h, 1 jour, 2 jours et 3 jours après. */
+const PKB_KEY='pkBack-'+(RANDO?'rando':SKI?'ski':'snow'); /* ancienne liste gardée sur un seul téléphone : reprise une fois */
 function pkBackGet(){try{return JSON.parse(localStorage.getItem(PKB_KEY)||'[]');}catch(e){return [];}}
-function pkBackSet(L){try{if(L&&L.length)localStorage.setItem(PKB_KEY,JSON.stringify(L));else localStorage.removeItem(PKB_KEY);}catch(e){}st.pkBack=L&&L.length?L:null;}
-function pkBackBox(){const L=st.pkBack||(st.pkBack=pkBackGet().length?pkBackGet():null);if(!L)return '';
-  return `<div class="alert warn" style="margin-bottom:14px"><b style="font-size:17px">↩ Reposez ${L.length>1?'ces boîtes':'cette boîte'} à l'emplacement d'origine</b>
-    ${L.map(x=>`<div class="row" style="margin-top:10px;align-items:center"><span class="code" style="font-size:18px">${esc(spc(x.e))}</span><div class="main"><div class="t">${x.q>1?`<b>${x.q} ×</b> `:''}${esc(x.n)} · <b>${esc(x.z)}</b>${x.c?' · '+esc(x.c):''}</div><div class="d">${esc(locLabel(x.e))}</div></div></div>`).join('')}
-    <button type="button" class="btn primary block" style="margin-top:12px" data-act="pkbackok">✓ C'est rangé</button></div>`;}
+const BACK_STEPS=[36e5,864e5,2*864e5,3*864e5];
+function backAdd(a,q,o){S.backs=S.backs||[];const n=`${a.marque} ${a.modele}`,z=szLbl(a.type,a.taille),x=S.backs.find(y=>y.e===a.emp&&y.n===n&&y.z===z);
+  if(x){x.q+=q;x.at=Date.now();x.r=0;}else S.backs.push({id:Date.now()+'_'+Math.random().toString(36).slice(2,6),at:Date.now(),by:me()||'',o:o?onum(o):'',n,z,c:a.couleur||'',e:a.emp,q});}
+function backDone(id){const n0=(S.backs||[]).length;S.backs=(S.backs||[]).filter(x=>id&&String(x.id)!==String(id));if(S.backs.length===n0)return;save();render();{const n=S.backs.reduce((t,x)=>t+x.q,0);toast(n?'✓ Noté. Il reste '+n+(n>1?' boîtes':' boîte')+' à reposer':'✓ Tout est rangé');}}
+function backRemind(){if(!cloud.on||!cloud.sent.backs||!(S.backs||[]).length)return;const now=Date.now(),due=[];
+  S.backs.forEach(x=>{const k=BACK_STEPS.filter(t=>now-x.at>=t).length;if(k>(x.r||0)){x.r=k;due.push(x);}});if(!due.length)return;
+  const nb=due.reduce((t,x)=>t+x.q,0),txt=`Rappel pick-up : ${nb} boîte${nb>1?'s':''} rendue${nb>1?'s':''} pas encore rangée${nb>1?'s':''} : ${due.slice(0,3).map(x=>`${x.q>1?x.q+' × ':''}${x.n} ${x.z} en ${x.e}`).join(', ')}${due.length>3?'…':''}`;
+  notify('entrepot',txt);save();softRender();if(role==='magasin'){toast(`⏰ <b>${esc(txt)}</b>`,true);try{navigator.vibrate&&navigator.vibrate([200,100,200]);}catch(e){}}}
+setInterval(backRemind,60000);
+function pkBackBox(){const L=(S.backs||[]).slice().sort((x,y)=>x.at-y.at);if(!L.length)return '';const tot=L.reduce((t,x)=>t+x.q,0);
+  return `<div class="alert warn" style="margin-bottom:14px"><b style="font-size:17px">↩ ${tot>1?tot+' boîtes à reposer':'1 boîte à reposer'} à l'emplacement d'origine</b>
+    ${L.map(x=>`<div class="row" style="margin-top:10px;align-items:center"><span class="code" style="font-size:18px">${esc(spc(x.e))}</span><div class="main"><div class="t">${x.q>1?`<b>${x.q} ×</b> `:''}${esc(x.n)} · <b>${esc(x.z)}</b>${x.c?' · '+esc(x.c):''}</div><div class="d">${esc(locLabel(x.e))} · rendue ${esc(ago(x.at))}${x.by?' par '+esc(x.by):''}${x.o?' · pick-up #'+esc(x.o):''}</div></div><button type="button" class="btn sm primary" data-act="pkbackok" data-id="${esc(x.id)}">✓ Rangé</button></div>`).join('')}
+    ${L.length>1?`<button type="button" class="btn block" style="margin-top:12px" data-act="pkbackall">✓ Tout est rangé</button>`:''}</div>`;}
 function shopOrder(o){
   const live=o.status==='demandee'||o.status==='prep';
   const lines=o.lines.map((l,i)=>{const a=l.aid&&art(l.aid);
@@ -3209,7 +3232,8 @@ document.addEventListener('click',e=>{
     case'pkclear':st.pk={};render();break;
     case'pkgo':pickGo();break;
     case'pkret1':{const k='pkr'+t.dataset.o+'-'+t.dataset.i;if(st.armed!==k){st.armed=k;render();break;}st.armed=null;pickReturn1(t.dataset.o,+t.dataset.i);break;}
-    case'pkbackok':pkBackSet(null);render();break;
+    case'pkbackok':backDone(t.dataset.id);break;
+    case'pkbackall':S.backs=[];save();render();toast('✓ Tout est rangé');break;
     case'pkundo':{const id=t.dataset.o;if(st.armed!=='pku'+id){st.armed='pku'+id;render();break;}st.armed=null;pickUndo(id);break;}
     case'undoask':undoAsk();break;
     case'undogo':{const e=cloud.journal.find(x=>x.id===t.dataset.id);closeSheet();if(!e||e.undone){toast('Déjà annulée');break;}if(e.kind==='pickup'&&e.ref&&S.orders.some(x=>String(x.id)===e.ref))pickUndo(e.ref);else if(e.kind==='arr'&&e.ref)arrUndo(+e.ref);else undoJournal(e);break;}
@@ -3342,7 +3366,7 @@ const CFG_KEYS=STOCK_KEYS.filter(k=>k!=='articles');
 /* ?ns=test : bac à sable pour les essais, sans toucher aux vraies données */
 const NS=(()=>{try{return (new URLSearchParams(location.search).get('ns')||'').replace(/[^a-z0-9]/gi,'');}catch(e){return'';}})();
 const C=n=>(NS?NS+'_':'')+(RANDO?'rando_':SKI?'ski_':'')+n;
-const cloud={on:false,fs:null,db:null,pending:false,sent:{stock:null,arts:null,orders:null,notifs:null},journal:[],backups:null};
+const cloud={on:false,fs:null,db:null,pending:false,sent:{stock:null,arts:null,orders:null,notifs:null,backs:null},journal:[],backups:null};
 const stockJson=()=>JSON.stringify(Object.fromEntries(STOCK_KEYS.map(k=>[k,S[k]])));
 const cfgJson=()=>JSON.stringify(Object.fromEntries(CFG_KEYS.map(k=>[k,S[k]])));
 const artDocId=id=>String(id).replace(/\//g,'_');
@@ -3365,7 +3389,7 @@ function cloudPush(){
     if(cloud.sent.stock!==null){const j=cfgJson();if(j!==cloud.sent.stock){cloud.sent.stock=j;fs.setDoc(fs.doc(db,C('cfg'),'stock'),{json:j,v:2,at:Date.now()}).then(()=>{cloud.cfgSrv=JSON.parse(j);if(st.tab==='settings')softRender();}).catch(cloudErr);}}
     if(cloud.sent.arts)pushArts();}
   else if(cloud.sent.arts&&pushMeta&&(pushMeta.kind==='pickup'||pushMeta.kind==='undo'))pushArts(); /* magasin : seulement un pick-up */
-  [['orders',S.orders],['notifs',S.notifs]].forEach(([col,arr])=>{const sent=cloud.sent[col];if(!sent)return;
+  [['orders',S.orders],['notifs',S.notifs],['backs',S.backs||[]]].forEach(([col,arr])=>{const sent=cloud.sent[col];if(!sent)return;
     const seen=new Set();
     arr.forEach(x=>{const id=String(x.id).replace('.','_'),j=JSON.stringify(x);seen.add(id);
       if(sent.get(id)!==j){sent.set(id,j);fs.setDoc(fs.doc(db,C(col),id),{json:j,at:Date.now()}).catch(cloudErr);}});
@@ -3476,15 +3500,16 @@ async function cloudStart(){
         if(L.length){L.forEach(a=>{a.emp='FS1.'+a.emp.slice(4);});pushMeta={kind:'move',label:'Fond : FS2 fusionné avec FS1'};setTimeout(()=>{save();render();},0);}}
       saveLocal();softRender();setSync('on','En ligne');dailyBackup();cfgBoot();
     },cloudErr);
-    [['orders','orders'],['notifs','notifs']].forEach(([col,key])=>{
+    [['orders','orders'],['notifs','notifs'],['backs','backs']].forEach(([col,key])=>{
       fs.onSnapshot(fs.collection(db,C(col)),qs=>{
         const m=new Map();qs.forEach(d=>m.set(d.id,d.data().json));
         const first=!cloud.sent[col];
-        if(first&&!m.size&&cloud.empty&&S[key].length)return; /* base vide : on attend le bouton « Envoyer » */
+        if(first&&!m.size&&cloud.empty&&(S[key]||[]).length)return; /* base vide : on attend le bouton « Envoyer » */
         const before=unreadIds();
         cloud.sent[col]=m;
         S[key]=[...m.values()].map(x=>JSON.parse(x));
         if(key==='orders')S.orders.sort((x,y)=>x.at-y.at);
+        if(key==='backs'&&first){const old=pkBackGet();if(old.length){old.forEach(x=>S.backs.push({id:Date.now()+'_'+Math.random().toString(36).slice(2,6),at:Date.now(),by:me()||'',o:'',...x}));try{localStorage.removeItem(PKB_KEY);}catch(e){}setTimeout(cloudPush,300);}setTimeout(backRemind,2000);}
         saveLocal();softRender();setSync('on','En ligne');
         if(key==='notifs'&&!first){const fresh=unread().filter(n=>!before.has(String(n.id)));
           if(fresh.length){toast(`🔔 <b>${esc(fresh[fresh.length-1].text)}</b>`,true);try{navigator.vibrate&&navigator.vibrate([200,100,200]);}catch(e){}}}
