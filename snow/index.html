@@ -593,6 +593,7 @@ h2{font-family:'Bricolage Grotesque',var(--f-disp);font-weight:800;letter-spacin
 input[type=text],input[type=number],input[type=search],select,textarea{border-color:var(--line-strong);background:var(--surface);transition:border-color .15s,box-shadow .15s}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 16%,transparent)}
 .search{border-radius:999px!important;padding-inline:20px!important;box-shadow:var(--sh-1)}
+.sbar{display:flex;gap:8px;align-items:center}.sbar .search{flex:1;min-width:0}.sclear{flex:none;white-space:nowrap;border-radius:999px!important}
 .seg button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
 .sz:hover{border-color:var(--ink)}
 .sz[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--surface)}
@@ -922,7 +923,7 @@ function filterBar(){
     return `<div class="field"><label for="${id}">${label}</label><select id="${id}"><option value="">Tous</option>${keys.map(k=>`<option value="${esc(k)}"${k===cur?' selected':''}>${esc(lblFn(k))} (${m.get(k)||0})</option>`).join('')}</select></div>`;};
   const alpha=(x,y)=>x.localeCompare(y);
   const tailles=facet('taille',a=>a.taille);const tk=[...new Set([...tailles.keys(),...st.fTailles])].sort((x,y)=>sizeRankStr(x)-sizeRankStr(y));
-  return `<input class="search" type="search" id="q" placeholder="${SKI?(role==='magasin'?'Ex. : lange 25.5, rossignol 168…':(RANDO?'Ex. : scarpa 26.5, dynafit, AD1.2…':'Ex. : lange 25.5, rossignol 168, WS1.2…')):role==='magasin'?'Ex. : ride sage 7 8, nitro L…':'Ex. : ride sage 7 8, nitro L, D1.2…'}" value="${esc(st.q)}" autocomplete="off">
+  return `<div class="sbar"><input class="search" type="search" id="q" placeholder="${SKI?(role==='magasin'?'Ex. : lange 25.5, rossignol 168…':(RANDO?'Ex. : scarpa 26.5, dynafit, AD1.2…':'Ex. : lange 25.5, rossignol 168, WS1.2…')):role==='magasin'?'Ex. : ride sage 7 8, nitro L…':'Ex. : ride sage 7 8, nitro L, D1.2…'}" value="${esc(st.q)}" autocomplete="off">${filtering()?`<button type="button" class="btn sm sclear" data-act="clear" title="Effacer la recherche et tous les filtres">✕ Effacer les filtres</button>`:''}</div>
   <div class="filters">
     <div class="seg">${[['','Tout'],...Object.entries(TYPE)].map(([v,l])=>`<button type="button" data-ftype="${v}" aria-pressed="${st.fType===v}">${l}</button>`).join('')}</div>
     <div class="seg">${[['','H/F'],['H','Homme'],['F','Femme'],['U','Unisexe']].map(([v,l])=>`<button type="button" data-fgenre="${v}" aria-pressed="${st.fGenre===v}">${l}</button>`).join('')}</div>
@@ -937,8 +938,7 @@ function filterBar(){
     ${sel('fCouleur','Couleur',st.fCouleur,facet('couleur',a=>a.couleur),alpha)}
     ${sel('fSerrage','Serrage bottes',st.fSerrage,facet('serrage',a=>serOf(a)),alpha)}
   </div>
-  ${tk.length?`<div class="szs" role="group" aria-label="Tailles"><span class="szl">Tailles</span>${tk.map(t=>`<button type="button" class="sz" data-fsize="${esc(t)}" aria-pressed="${st.fTailles.includes(t)}">${esc(t.replace(' cm',''))}${/cm/.test(t)?'<small> cm</small>':''}<small>${tailles.get(t)||0}</small></button>`).join('')}</div>`:''}
-  ${filtering()?`<div><button type="button" class="btn sm" data-act="clear">✕ Effacer tous les filtres</button></div>`:''}`;}
+  ${tk.length?`<div class="szs" role="group" aria-label="Tailles"><span class="szl">Tailles</span>${tk.map(t=>`<button type="button" class="sz" data-fsize="${esc(t)}" aria-pressed="${st.fTailles.includes(t)}">${esc(t.replace(' cm',''))}${/cm/.test(t)?'<small> cm</small>':''}<small>${tailles.get(t)||0}</small></button>`).join('')}</div>`:''}`;}
 function artRow(a,opts={}){
   const acts=role==='entrepot'
     ?`<button type="button" class="btn sm" data-act="edit" data-id="${a.id}">Modifier</button>`
