@@ -1527,8 +1527,11 @@ function newNum(at){const d=new Date(at),pre=String(d.getDate()).padStart(2,'0')
 /* Noms proposés en boutons (modifiables ici) */
 const NOMS_ENT=['Pierre-Yves','Armel','Majel','Anas','Yiad','Aurelio'];
 const NOMS=SKI?{magasin:['Dimitri','Steeve','Aiman','Mohamed'],entrepot:NOMS_ENT}:{magasin:['Yann','Gustave','Loïc'],entrepot:NOMS_ENT};
-function nameField(lbl,list,ph){const cur=me(),other=cur&&!list.includes(cur);
-  return `<div class="field"><span class="lbl-s">${lbl}</span><div class="names">${list.map(n=>`<button type="button" class="btn nm${cur===n?' on':''}" data-act="setname" data-n="${esc(n)}" aria-pressed="${cur===n}">${esc(n)}</button>`).join('')}</div>
+/* duo=true (préparation, 03/12/2026) : on peut toucher 2 noms, quand l'un lit la commande et l'autre va chercher les boîtes → « Armel + Pierre-Yves » */
+const DUO=' + ',nmParts=s=>(s||'').split(DUO).map(x=>x.trim()).filter(Boolean);
+function nameField(lbl,list,ph,duo){const cur=me(),sel=duo?nmParts(cur):[cur],other=cur&&!sel.every(n=>list.includes(n));
+  return `<div class="field"><span class="lbl-s">${lbl}</span><div class="names">${list.map(n=>`<button type="button" class="btn nm${sel.includes(n)?' on':''}" data-act="setname" data-n="${esc(n)}"${duo?' data-duo="1"':''} aria-pressed="${sel.includes(n)}">${esc(n)}</button>`).join('')}</div>
+    ${duo?`<div class="sub" style="margin:2px 0 6px">À deux sur la même commande ? Touchez les 2 noms.${sel.length===2&&!other?` Préparation : <b>${esc(cur)}</b>`:''}</div>`:''}
     <input type="text" id="myName" class="nm-other${other||!list.length?' on':''}" value="${other?esc(cur):''}" placeholder="${ph}" autocomplete="off" autocapitalize="words" aria-label="Autre nom"></div>`;}
 const doneOf=l=>l.done!=null?l.done:(l.st==='rupture'?0:l.qty);
 function needName(){const n=$('#myName');if(n){n.focus();n.scrollIntoView({block:'center'});}toast('Indiquez d\'abord votre nom (qui prépare ?)');}
@@ -1621,7 +1624,7 @@ function vOrders(){
   const todo=S.orders.filter(o=>o.status==='demandee'||o.status==='prep').sort((a,b)=>a.at-b.at);
   const done=S.orders.filter(o=>o.status==='prete'||o.status==='recue').sort((a,b)=>b.at-a.at);
   return `<div><h2>Commandes du magasin</h2><p class="sub">Les plus anciennes en premier. Touchez une commande pour la préparer.</p></div>${intro}
-    <div style="max-width:640px">${nameField('Qui prépare ? (touchez votre nom)',NOMS.entrepot,'Autre nom…')}</div>
+    <div style="max-width:640px">${nameField('Qui prépare ? (touchez votre nom)',NOMS.entrepot,'Autre nom…',true)}</div>
     ${scanSection()}
     <h3>À traiter (${todo.length})</h3>
     <div style="display:flex;flex-direction:column;gap:8px">${todo.map(orderCard).join('')||'<div class="empty">Rien à préparer.</div>'}</div>
@@ -3167,7 +3170,10 @@ document.addEventListener('click',e=>{
     const u=unread();render();if(u.length)toast(`Notification · <b>${esc(u[u.length-1].text)}</b>`,true);else toast(`Vous êtes côté <b>${role==='entrepot'?'Entrepôt':'Magasin'}</b>`);return;}
   if(t.dataset.ftype!==undefined){st.fType=t.dataset.ftype;st.fTailles=[];st.focus=null;render();return;}
   const act=t.dataset.act,id=t.dataset.id,oid=+t.dataset.o;
-  if(act==='setname'){S.myName=t.dataset.n;save();render();return;}
+  if(act==='setname'){const n=t.dataset.n;
+    if(t.dataset.duo){let p=nmParts(me()).filter(x=>NOMS.entrepot.includes(x)); /* touché : ajouté ; retouché : retiré ; 3e nom : remplace le 2e */
+      p=p.includes(n)?p.filter(x=>x!==n):p.length<2?[...p,n]:[p[0],n];S.myName=p.join(DUO);}
+    else S.myName=n;save();render();return;}
   if(role==='magasin'&&shopClick(act,t))return;
   const order=()=>S.orders.find(o=>o.id===oid);
   switch(act){
