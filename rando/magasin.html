@@ -763,6 +763,13 @@ const norm=s=>String(s??'').toLowerCase().normalize('NFD').replace(/[\u0300-\u03
    Un mot tapé entièrement en capitales (GW, BOA, OG…) reste tel quel ; un code d'emplacement (d1.2, mg5.3) passe en capitales. */
 const tcWord=w=>/^[a-z]{1,3}\d+(\.\d)?$/i.test(w)?w.toUpperCase()
   :(w.length>1&&w===w.toUpperCase()&&/\p{Lu}/u.test(w))?w:w.charAt(0).toUpperCase()+w.slice(1).toLowerCase();
+/* Règles automatiques sur le nom du modèle : abréviations de 2-3 lettres en capitales (GW, LV, MV, BOA… ; ski et rando),
+   « W » dans le nom = femme, « BOA » dans le nom = serrage BOA (botte). */
+const ABR_STOP=new Set(['pro','the','hi','red','max','top','one','air','sky','fit','lux','ace','kid','jr','mid','low','all','and','et','de','la','le','les','des','du','by','for','new','zip','fly','vel','bio','eco','neo','dry','sun','ice','tec','ivy','up','mns']);
+const fixModele=m=>String(m||'').replace(/\s+/g,' ').trim().split(' ').map(w=>{const c=w.replace(/\++$/,'');
+  return SKI?(/^[A-Za-z]{2,3}$/.test(c)&&!ABR_STOP.has(c.toLowerCase())?w.toUpperCase():w==='HI'?'Hi':w):/^boa$/i.test(w)?'BOA':w;}).join(' ');
+const genFix=(m,g)=>/\bW\b/.test(m)?'F':g;
+const serFix=(t,m,s)=>t==='botte'&&!s&&/\bBOA\b/i.test(m)?(/double\s*boa/i.test(m)?'dboa':'boa'):s;
 const titleCase=v=>String(v).replace(/[^\s\-\/]+/g,tcWord);
 const TC_SEL='#q,#sq,#freeTxt,#bxMarque,#bxModele,#add-brands,#m-call,[data-fc],[data-mc],input[id$="marque"],input[id$="modele"],input[id$="couleur"],input[list*="marque"],input[list*="modele"],input[list*="couleur"]';
 document.addEventListener('input',e=>{const t=e.target;if(!t||t.tagName!=='INPUT'||!t.matches(TC_SEL))return;const v=t.value,n=titleCase(v);
@@ -2132,10 +2139,10 @@ function arrSheet(gid){const A=arr(),g0=gid&&A.groups.find(x=>x.id===gid);
     $('#a-genre').value=ex.genre;if(ex.type==='botte'&&ex.serrage)$('#a-serrage').value=ex.serrage;if(!$('#a-couleur').value&&ex.couleur)$('#a-couleur').value=ex.couleur;});
   f.addEventListener('submit',e=>{e.preventDefault();
     const marque=sameAs($('#a-marque').value.trim(),S.brands);if(!marque){$('#a-marque').focus();toast('Indiquez la marque');return;}
-    const modele=sameAs($('#a-modele').value.trim(),[...new Set(S.articles.filter(x=>x.marque===marque).map(x=>x.modele))]);if(!modele){$('#a-modele').focus();toast('Indiquez le modèle');return;}
+    const modele=fixModele(sameAs($('#a-modele').value.trim(),[...new Set(S.articles.filter(x=>x.marque===marque).map(x=>x.modele))]));if(!modele){$('#a-modele').focus();toast('Indiquez le modèle');return;}
     const sizes=readSizes();if(!Object.keys(sizes).length){toast('Indiquez au moins une quantité');return;}
     const known=[...new Set(S.articles.map(x=>x.couleur).filter(Boolean))];
-    Object.assign(g,{type:f.dataset.type,marque,modele,genre:$('#a-genre').value,couleur:sameAs(fixColor($('#a-couleur').value.trim()),known),serrage:f.dataset.type==='botte'?$('#a-serrage').value:'',annee:parseInt($('#a-annee').value)||'',sizes});
+    Object.assign(g,{type:f.dataset.type,marque,modele,genre:genFix(modele,$('#a-genre').value),couleur:sameAs(fixColor($('#a-couleur').value.trim()),known),serrage:f.dataset.type==='botte'?serFix('botte',modele,$('#a-serrage').value):'',annee:parseInt($('#a-annee').value)||'',sizes});
     const A=arr();const i=A.groups.findIndex(x=>x.id===g.id);if(i<0)A.groups.push(g);else A.groups[i]=g;
     saveLocal();closeSheet();render();toast(`${esc(gName(g))} · <b>${gTot(g)} boîtes</b> ${i<0?'ajoutées à l\'arrivage':'modifiées'}`);});}
 function arrValidate(){const A=arr(),T=!!A.test,realA=S.articles,realB=S.brands,arrBefore=JSON.stringify(S.articles);
@@ -3027,16 +3034,16 @@ function openArt(id,code,tplId){
   $('#f-genre').addEventListener('change',renderSizes);
   f.addEventListener('submit',e=>{e.preventDefault();
     const marque=sameAs($('#f-marque').value.trim(),S.brands);if(!marque){$('#f-marque').focus();toast('Indiquez la marque');return;}
-    const modele=sameAs($('#f-modele').value.trim(),[...new Set(S.articles.filter(x=>x.marque===marque).map(x=>x.modele))]);if(!modele){$('#f-modele').focus();toast('Indiquez le modèle');return;}
+    const modele=fixModele(sameAs($('#f-modele').value.trim(),[...new Set(S.articles.filter(x=>x.marque===marque).map(x=>x.modele))]));if(!modele){$('#f-modele').focus();toast('Indiquez le modèle');return;}
     readRows();
     if(multi&&!rows.length){toast('Choisissez au moins une taille');return;}
     /* quantité à 0 par défaut : on refuse d'enregistrer une ligne sans quantité */
     if(multi){const z=rows.find(r=>!r.q);if(z){const q=f.querySelector(`[data-fqi="${z.k}"]`);if(q)q.focus();toast(`Indiquez la quantité pour la taille <b>${esc(z.s)}</b>`);return;}}
     if(!S.brands.includes(marque)){S.brands.push(marque);S.brands.sort((x,y)=>x.localeCompare(y));}
     const known=[...new Set(S.articles.map(x=>x.couleur).filter(Boolean))];
-    const base={type:f.dataset.type,marque,modele,genre:$('#f-genre').value,annee:parseInt($('#f-annee').value)||'',emp:$('#f-emp').value,note:$('#f-note').value.trim(),
+    const base={type:f.dataset.type,marque,modele,genre:genFix(modele,$('#f-genre').value),annee:parseInt($('#f-annee').value)||'',emp:$('#f-emp').value,note:$('#f-note').value.trim(),
       couleur:sameAs(fixColor(genColor()),known),
-      serrage:f.dataset.type==='botte'?$('#f-serrage').value:''};
+      serrage:f.dataset.type==='botte'?serFix('botte',modele,$('#f-serrage').value):''};
     let added=0;const mv=!id&&whereSel&&whereSel.emp===base.emp&&whereSel.moves.length?whereSel.moves:null;
     if(mv)applyMoves(mv);
     if(id){Object.assign(art(id),base,{taille:$('#f-taille').value,qty:Math.max(0,Math.min(999,parseInt($('#f-qty').value)||0))});}
@@ -3126,17 +3133,17 @@ function openModel(id){
     const b=e.target.closest('[data-mq]');if(b){const i=f.querySelector(`[data-mqi="${b.dataset.mq}"]`);i.value=Math.max(0,Math.min(999,(parseInt(i.value)||0)+(+b.dataset.d)));}});
   f.addEventListener('submit',e=>{e.preventDefault();
     const marque=sameAs($('#m-marque').value.trim(),S.brands);if(!marque){$('#m-marque').focus();toast('Indiquez la marque');return;}
-    const modele=$('#m-modele').value.trim();if(!modele){$('#m-modele').focus();toast('Indiquez le modèle');return;}
+    const modele=fixModele($('#m-modele').value);if(!modele){$('#m-modele').focus();toast('Indiquez le modèle');return;}
     if(!S.brands.includes(marque)){S.brands.push(marque);S.brands.sort((x,y)=>x.localeCompare(y));}
     const known=[...new Set(S.articles.map(x=>x.couleur).filter(Boolean))];
     {const z=newIds().find(k=>!(parseInt(f.querySelector(`[data-mqi="${k}"]`).value)>0));if(z){f.querySelector(`[data-mqi="${z}"]`).focus();toast('Indiquez la quantité de la nouvelle taille');return;}}
-    const an=$('#m-annee').value.trim(),ser=bot?$('#m-serrage').value:'__keep',emp=$('#m-emp').value;
+    const mGen=genFix(modele,$('#m-genre').value),an=$('#m-annee').value.trim(),ser=bot?$('#m-serrage').value:'__keep',emp=$('#m-emp').value;
     list.forEach(x=>{
-      Object.assign(x,{marque,modele,genre:$('#m-genre').value,emp,
+      Object.assign(x,{marque,modele,genre:mGen,emp,
         couleur:sameAs(fixColor(f.querySelector(`[data-mc="${x.id}"]`).value.trim()),known),
         qty:Math.max(0,Math.min(999,parseInt(f.querySelector(`[data-mqi="${x.id}"]`).value)||0))});
       if(an||yrs.length===1)x.annee=parseInt(an)||'';
-      if(ser!=='__keep')x.serrage=ser;});
+      if(ser!=='__keep')x.serrage=ser;x.serrage=serFix(x.type,modele,x.serrage||'');});
     if(gone.size){S.articles=S.articles.filter(x=>!gone.has(x.id));S.cart=S.cart.filter(l=>!gone.has(l.aid));}
     /* nouvelles lignes : même modèle, autre taille ou autre couleur */
     let added=0;const stamp=Date.now().toString(36);
@@ -3144,9 +3151,9 @@ function openModel(id){
       const taille=f.querySelector(`[data-ns="${k}"]`).value;
       const couleur=sameAs(fixColor(f.querySelector(`[data-mc="${k}"]`).value.trim()),known);
       const qty=Math.max(0,Math.min(999,parseInt(f.querySelector(`[data-mqi="${k}"]`).value)||0));
-      const same=S.articles.find(x=>x.type===a0.type&&x.marque===marque&&x.modele===modele&&x.genre===$('#m-genre').value&&x.emp===emp&&x.taille===taille&&norm(x.couleur)===norm(couleur));
+      const same=S.articles.find(x=>x.type===a0.type&&x.marque===marque&&x.modele===modele&&x.genre===mGen&&x.emp===emp&&x.taille===taille&&norm(x.couleur)===norm(couleur));
       if(same){same.qty=Math.min(999,qOf(same)+qty);}
-      else S.articles.push({id:'a'+stamp+'n'+i,type:a0.type,marque,modele,genre:$('#m-genre').value,taille,annee:an?parseInt(an)||'':a0.annee,emp,note:'',couleur,serrage:ser!=='__keep'?ser:(a0.serrage||''),qty});
+      else S.articles.push({id:'a'+stamp+'n'+i,type:a0.type,marque,modele,genre:mGen,taille,annee:an?parseInt(an)||'':a0.annee,emp,note:'',couleur,serrage:serFix(a0.type,modele,ser!=='__keep'?ser:(a0.serrage||'')),qty});
       added++;});
     save();closeSheet();render();
     const kept=list.length-gone.size;
