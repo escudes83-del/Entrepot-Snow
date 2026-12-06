@@ -205,6 +205,8 @@ textarea{resize:vertical;min-height:60px}
 .chips{display:flex;gap:2px}
 .chip{width:18px;height:22px;border-radius:3px;border:1px solid var(--line-strong);background:var(--surface);font:600 11px var(--f-mono);color:var(--muted);cursor:pointer;padding:0;display:grid;place-items:center}
 .chip.has{background:var(--fill);color:var(--ink);border-color:var(--fill-line)}
+.chip.ext{box-shadow:inset 0 -4px 0 #8b5cf6}.chip.extonly{background:#ede7fb;border-color:#8b5cf6;color:#4c2f99}.chip-k-ext{display:inline-block;width:14px;height:14px;border-radius:3px;border:1px solid var(--fill-line);box-shadow:inset 0 -4px 0 #8b5cf6;vertical-align:-2px}
+.shr-h{font:700 13px var(--f-mono);letter-spacing:.04em;padding:8px 10px;border-radius:6px;margin-top:6px}.shr-h.me{background:var(--fill)}.shr-h.ext{background:#ede7fb;color:#4c2f99;border-left:4px solid #8b5cf6}.shr-ext .row{border-left:4px solid #8b5cf6}.sz.ro{cursor:default;opacity:.85}
 .chip.hit{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--accent)}
 .chip.void{visibility:hidden}
 .chip.blocked{background:repeating-linear-gradient(45deg,var(--surface) 0 3px,var(--line) 3px 5px);color:var(--muted);font-weight:800}
@@ -311,7 +313,7 @@ h3.sec{margin:16px 0 8px;font-size:14px;text-transform:uppercase;letter-spacing:
   .plan-ski .pk-cols>.pk-bot{display:contents}
   .plan-ski .pk-cols .b-en{grid-row:6;grid-column:4;align-self:start}.plan-ski .pk-cols .pk-bot .ent{grid-row:6;grid-column:5;align-self:center;padding:0 8px}.plan-ski .pk-cols .b-ed{grid-row:6;grid-column:6;align-self:start}.plan-ski .pk-cols .b-ed .rack{flex-direction:column;gap:3px;min-width:76px}.plan-ski .pk-cols .b-ed .rack .rk{min-width:0;text-align:center}}
 .hrow{display:flex;gap:48px;align-items:stretch}.plan-ski .pk-cols>.col>.rack,.plan-ski .hrow{height:48px;box-sizing:border-box}.plan-ski .hrow>.rack{height:100%}.hrow.bh{margin:0}.hrow>.ctz:not(.h),.hrow>.ctz-sp{margin-left:10px}.hrow.bh .ctz{flex:1}.plan-ski .zone-lbl.wall{border-left:4px solid var(--line-strong);padding-left:4px}.pass{font:600 9px var(--f-mono);color:var(--muted);text-align:center;padding:4px 0}.hrow .rack{flex:1}.ctz-sp{flex:none;width:52px}
-.plan-rd{display:grid;grid-template-columns:26px max-content 34px max-content 26px;justify-content:center;grid-template-areas:"snow a al b wall" "gap gap gap gap gap" "ent ed1 . ed2 ." ". note note note .";gap:8px;align-items:stretch;max-width:1000px;margin:0 auto}
+.plan-rd{display:grid;grid-template-columns:26px max-content 34px max-content 26px;justify-content:center;grid-template-areas:"snow a al b wall" "gap gap gap gap gap" "ed1 ed1 ed2 ed2 ." "ent note note note .";gap:8px;align-items:stretch;max-width:1000px;margin:0 auto}
 .plan-rd .rd-snow{grid-area:snow}.plan-rd .rd-a{grid-area:a}.plan-rd .rd-al{grid-area:al}.plan-rd .rd-b{grid-area:b}
 .plan-rd .rd-wall{grid-area:wall;border-left:4px solid var(--line-strong);padding-left:4px}
 .plan-rd .rd-col{display:flex;flex-direction:column;gap:6px;align-self:end} /* alignées côté entrée : A1 en face de B1, la rangée A va plus loin vers le fond */.plan-rd .rd-a>.rack,.plan-rd .rd-b>.rd-hrow:not(.rd-front){height:56px;box-sizing:border-box}.plan-rd .rd-b>.rd-hrow:not(.rd-front){gap:30px}.plan-rd .rd-hrow:not(.rd-front)>.ctz{margin:-3px 0;border-radius:0}.plan-rd .rd-b>.rd-hrow:nth-child(2)>.ctz{border-top-left-radius:4px;border-top-right-radius:4px}.plan-rd .rd-b>.rd-hrow:nth-child(5)>.ctz{border-bottom-left-radius:4px;border-bottom-right-radius:4px}.plan-rd .rd-front.rd-hrow{gap:30px}
@@ -645,13 +647,13 @@ const LV=[1,2,3];
 /* au pied de chaque face de rack, une zone au sol (niveau 0, ex. D1.0) pour poser des boîtes un moment ; et une zone d'arrivée (ARR1) */
 const withFloor=L=>SKI?L:[...L,'ARR1'] /* ski : plus de zone d'arrivée, les arrivages vont dans les zones cartons Z */; /* plus de « niveau 0 » au pied des racks ; seulement la zone d'arrivée */
 const isFloor=e=>/\.0$/.test(e||'');
-const ZONES=RANDO?{ED:'Racks de l\'entrée (contre le mur)',AG:'Rangée A, côté snow (gauche)',AD:'Rangée A, côté allée (face à la rangée B)',BG:'Rangée B, côté allée (face à la rangée A)',BD:'Rangée B, côté mur',SD:'Skis debout le long du mur',ARR:'Zone d\'arrivée'}:SKI?{WS:'Femme · racks W, côté ski',WN:'Femme · racks W, côté snow',HG:'Homme · côté mur',HD:'Homme · côté allée',FS:'Fond, côté ski',MUR:'Skis · le long du mur',FEN:'Skis · le long de la fenêtre',EN:'Rack de l\'entrée (contre le mur, à gauche de l\'entrée snow)',ED:'Racks de l\'entrée, à droite (contre le mur)',ARR:'Zone d\'arrivée, au sol devant M1 (fournisseur / retour magasin)'}
+const ZONES=RANDO?{EN:'Racks EN 2 et EN 3, à droite de l\'entrée (partagés avec le ski alpin)',AG:'Rangée A, côté snow (gauche)',AD:'Rangée A, côté allée (face à la rangée B)',BG:'Rangée B, côté allée (face à la rangée A)',BD:'Rangée B, côté mur',SD:'Skis debout le long du mur',ARR:'Zone d\'arrivée'}:SKI?{WS:'Femme · racks W, côté ski',WN:'Femme · racks W, côté snow',HG:'Homme · côté mur',HD:'Homme · côté allée',FS:'Fond, côté ski',MUR:'Skis · le long du mur',FEN:'Skis · le long de la fenêtre',EN:'Racks de l\'entrée : EN 1 à gauche (ski), EN 2 et EN 3 à droite (partagés avec la rando)',ED:'Racks de l\'entrée, à droite (contre le mur)',ARR:'Zone d\'arrivée, au sol devant M1 (fournisseur / retour magasin)'}
   :{G:'Gauche',MG:'Milieu, côté gauche',MD:'Milieu, côté droit',D:'Droite',F:'Fond',E:'Étagère',BAV:'Bloc avant',BAR:'Bloc arrière',ARR:'Zone d\'arrivée, au sol devant M1 (fournisseur / retour magasin)'};
 /* ski : bottes femme sur les racks de gauche (face ski 1-3, face snow niveau 3 sauf G4, G0 niveau 3), bottes homme sur la rangée H (2 faces), fond côté ski, skis debout le long du mur et de la fenêtre */
 /* ski : racks de gauche et bottes homme ont 4 niveaux ; face snow des racks de gauche (GN) : niveaux 3 et 4 (les planches debout cachent 1 et 2), sauf G4 qui est au snow ; G0 : ski seulement */
 const LV4=[1,2,3,4];
 const LOCS=RANDO?(()=>{const L=[],add=(z,r,l)=>L.push(`${z}${r}.${l}`);
-  [1,2].forEach(r=>[1,2,3].forEach(l=>add('ED',r,l))); /* ED1, ED2 : contre le mur de l'entrée ; niveau 1 skis debout, 2 et 3 boîtes */
+  [2,3].forEach(r=>[1,2,3].forEach(l=>add('EN',r,l))); /* EN2, EN3 (avant le 06/12/2026 : ED1, ED2) : à droite de l'entrée, contre le mur, partagés avec l'appli Ski ; niveau 1 skis debout, 2 et 3 boîtes */
   for(let r=1;r<=6;r++){LV4.forEach(l=>add('AG',r,l));LV4.forEach(l=>add('AD',r,l));} /* rangée face à ED1 : racks comme ED (362 × 117), perpendiculaires au mur de l'entrée, 4 niveaux, DEUX faces : AG côté snow (gauche), AD côté allée (droite) */
   for(let r=1;r<=4;r++){LV4.forEach(l=>add('BG',r,l));LV4.forEach(l=>add('BD',r,l));} /* rangée face à ED2 : 4 racks comme ED (362 × 117), 4 niveaux, DEUX faces : BG côté allée (rangée A), BD côté mur */
   for(let i=1;i<=8;i++)L.push('Z'+i); /* zones cartons au sol : Z1-Z2 devant ED1-ED2, Z3-Z4 devant A1 et B1 (côté entrée), Z5-Z8 dans l'allée côté mur, le long de B1-B4 */
@@ -659,7 +661,7 @@ const LOCS=RANDO?(()=>{const L=[],add=(z,r,l)=>L.push(`${z}${r}.${l}`);
   :SKI?(()=>{const L=[],add=(z,r,l)=>L.push(`${z}${r}.${l}`);/* racks numérotés depuis l'entrée, à partir de 1 (avant le 27/11/2026 : W0-W5 et H0-H5) ; W5 côté snow est au rayon snow */
   for(let r=1;r<=6;r++){LV4.forEach(l=>add('WS',r,l));if(r!==5)[3,4].forEach(l=>add('WN',r,l));}
   for(let r=1;r<=6;r++)LV4.forEach(l=>add('HD',r,l));for(let r=1;r<=6;r++)LV4.forEach(l=>add('HG',r,l)); /* H1 : le plus près de l'entrée */
-  LV.forEach(l=>add('FS',1,l));/* FS2 (derrière W5) est fusionné dans FS1 : un seul niveau sur toute la longueur, pleine profondeur derrière W5 *//* pas de niveau 0 sur le fond : seulement 1, 2, 3 */for(let i=1;i<=10;i++)if(i!==2&&i!==3)L.push('Z'+i); /* Z2, Z3 (devant ED1, ED2) : passés au rayon rando */ /* zones cartons au sol : allée côté mur (CA0-CA5, le long de H0-H5), devant EN1, ED1, ED2 */ /* au sol, au bout de H5 (côté fond) */LV.forEach(l=>add('EN',1,l)); /* ED1, ED2 : passés au rayon rando */return withFloor(L);})()
+  LV.forEach(l=>add('FS',1,l));/* FS2 (derrière W5) est fusionné dans FS1 : un seul niveau sur toute la longueur, pleine profondeur derrière W5 *//* pas de niveau 0 sur le fond : seulement 1, 2, 3 */for(let i=1;i<=10;i++)if(i!==2&&i!==3)L.push('Z'+i); /* Z2, Z3 (devant ED1, ED2) : passés au rayon rando */ /* zones cartons au sol : allée côté mur (CA0-CA5, le long de H0-H5), devant EN1, ED1, ED2 */ /* au sol, au bout de H5 (côté fond) */LV.forEach(l=>add('EN',1,l));[2,3].forEach(r=>LV.forEach(l=>add('EN',r,l))); /* EN2, EN3 : à droite de l'entrée, partagés avec l'appli Rando (bottes alpines et de rando) */return withFloor(L);})()
   :(()=>{const L=[],add=(z,r,l)=>L.push(`${z}${r}.${l}`);
   [3,4].forEach(l=>add('G',5,l));[1,2].forEach(l=>add('G',1,l)); /* racks de gauche = racks W du ski, numérotés pareil depuis l'entrée (avant le 27/11/2026 : G0-G5) ; G1 côté snow : niveaux 1 et 2 au snow */ /* racks de gauche : 4 niveaux ; le snow n'utilise que G4 niveaux 3 et 4, côté snow */
   for(let r=1;r<=6;r++)LV.forEach(l=>add('MG',r,l));
@@ -671,9 +673,9 @@ const LOCS=RANDO?(()=>{const L=[],add=(z,r,l)=>L.push(`${z}${r}.${l}`);
   L.push('BM1'); /* au sol, collée au bout de M6 (côté fond) : bottes ou fixations */
   L.push('SG1','SB1'); /* zones au sol (28/11/2026) : au pied de G1 (côté allée) et devant BAR 1 */
   return withFloor(L);})();
-function locLabel(c){if(c==='ARR1')return ZONES.ARR;if(RANDO&&/^Z\d+$/.test(c)){const n=+c.slice(1);return n<=2?`Zone cartons · au sol devant ED ${n} (40 cm)`:n===3?'Zone cartons · au sol devant A 1, côté entrée (40 cm)':n===4?'Zone cartons · au sol devant B 1, côté entrée (40 cm)':`Zone cartons · allée côté mur, le long de B ${n-4} (au sol, 50 cm)`;}if(c==='SD1')return ZONES.SD;if(c==='BM1')return 'Bout de M6, au sol (côté fond)';if(c==='SG1')return 'Au pied de G1, au sol';if(c==='SB1')return 'Devant BAR 1 (bloc arrière), au sol';if(SKI&&!RANDO&&/^Z\d+$/.test(c)){const n=+c.slice(1);return n===1?'Zone cartons · au sol devant EN 1 (40 cm)':n<=3?`Zone cartons · au sol devant ED ${n-1} (40 cm)`:n<=9?`Zone cartons · allée côté mur, le long de H ${n-3} (au sol, 50 cm)`:'Zone cartons · au sol au bout de H 6 (côté fenêtre)';}const w=/^(MUR|FEN)(\d+)$/.exec(c||'');if(w)return `${ZONES[w[1]]} · zone ${w[2]}`;
+function locLabel(c){if(c==='ARR1')return ZONES.ARR;if(RANDO&&/^Z\d+$/.test(c)){const n=+c.slice(1);return n<=2?`Zone cartons · au sol devant EN ${n+1} (40 cm)`:n===3?'Zone cartons · au sol devant A 1, côté entrée (40 cm)':n===4?'Zone cartons · au sol devant B 1, côté entrée (40 cm)':`Zone cartons · allée côté mur, le long de B ${n-4} (au sol, 50 cm)`;}if(c==='SD1')return ZONES.SD;if(c==='BM1')return 'Bout de M6, au sol (côté fond)';if(c==='SG1')return 'Au pied de G1, au sol';if(c==='SB1')return 'Devant BAR 1 (bloc arrière), au sol';if(SKI&&!RANDO&&/^Z\d+$/.test(c)){const n=+c.slice(1);return n===1?'Zone cartons · au sol devant EN 1 (40 cm)':n<=3?`Zone cartons · au sol devant EN ${n} (40 cm)`:n<=9?`Zone cartons · allée côté mur, le long de H ${n-3} (au sol, 50 cm)`:'Zone cartons · au sol au bout de H 6 (côté fenêtre)';}const w=/^(MUR|FEN)(\d+)$/.exec(c||'');if(w)return `${ZONES[w[1]]} · zone ${w[2]}`;
   const m=/^([A-Z]+)(\d+)\.(\d+)$/.exec(c||'');if(!m)return c||'';const[,z,r,l]=m;
-  let s=z==='E'?(r==='1'?'Étagère':`Étagère ${r}`):z==='FS'&&r==='2'?'Fond, côté ski (ancien FS2, fusionné avec FS1)':['F','BAV','BAR','FS','EN'].includes(z)?ZONES[z]:`${ZONES[z]} · rack ${z==='WS'||z==='WN'?'W':z[0]==='H'?'H':z==='ED'?'ED':z==='AG'||z==='AD'?'A':z==='BG'||z==='BD'?'B':''}${r}`;
+  let s=z==='EN'?(r==='1'?'Rack EN 1 · à gauche de l\'entrée (ski alpin)':`Rack EN ${r} · à droite de l'entrée (partagé : ski alpin + rando)`):z==='E'?(r==='1'?'Étagère':`Étagère ${r}`):z==='FS'&&r==='2'?'Fond, côté ski (ancien FS2, fusionné avec FS1)':['F','BAV','BAR','FS','EN'].includes(z)?ZONES[z]:`${ZONES[z]} · rack ${z==='WS'||z==='WN'?'W':z[0]==='H'?'H':z==='ED'?'ED':z==='AG'||z==='AD'?'A':z==='BG'||z==='BD'?'B':''}${r}`;
   const hi=/^(G|WS|WN|HG|HD|AG|AD|BG|BD)$/.test(z)?'4':'3'; /* racks à 4 niveaux : le haut est le 4 */
   return l==='0'?`${s} · au sol, au pied du rack`:`${s} · niveau ${l}${l==='1'?(z==='EN'||z==='ED'?' (bas, skis debout)':' (bas)'):l===hi?' (haut)':''}`;}
 
@@ -736,7 +738,13 @@ function seedExemples(){
     cart:[],cartNote:''};
 }
 /* zones cartons renommées : anciens codes → Z1-Z10 (le stock déjà rangé suit, et la base est mise à jour au prochain enregistrement) */
-const EMP_REN=SKI&&!RANDO?{CEN1:'Z1',CED1:'Z2',CED2:'Z3',CA0:'Z4',CA1:'Z5',CA2:'Z6',CA3:'Z7',CA4:'Z8',CA5:'Z9',BH1:'Z10'}:{};
+const EMP_REN=SKI&&!RANDO?{CEN1:'Z1',CED1:'Z2',CED2:'Z3',CA0:'Z4',CA1:'Z5',CA2:'Z6',CA3:'Z7',CA4:'Z8',CA5:'Z9',BH1:'Z10'}
+  :RANDO?{'ED1.1':'EN2.1','ED1.2':'EN2.2','ED1.3':'EN2.3','ED2.1':'EN3.1','ED2.2':'EN3.2','ED2.3':'EN3.3'}:{}; /* rando, 06/12/2026 : ED1 → EN2, ED2 → EN3 */
+/* EN2 et EN3 (à droite de l'entrée) : partagés entre l'appli Ski (bottes alpines) et l'appli Rando (bottes de rando).
+   Chaque appli lit aussi les boîtes de l'autre rangées là (lecture seule) : EXT. */
+const SHARED_EN=SKI?['EN2.1','EN2.2','EN2.3','EN3.1','EN3.2','EN3.3']:[],isShared=c=>SHARED_EN.includes(c);
+const KIND_ME=RANDO?{ic:'🥾',n:'Bottes de rando',app:'appli Rando'}:{ic:'⛷',n:'Bottes de ski alpin',app:'appli Ski'},KIND_EXT=RANDO?{ic:'⛷',n:'Bottes de ski alpin',app:'appli Ski'}:{ic:'🥾',n:'Bottes de rando',app:'appli Rando'};
+let EXT=[];const allArts=()=>EXT.length?S.articles.concat(EXT):S.articles;
 /* 27/11/2026 : racks renumérotés depuis 1 (H0-H5 → H1-H6, W0-W5 → W1-W6, G0-G5 → G1-G6).
    Une sauvegarde ou une modification d'avant cette date utilise les anciens numéros : on les décale (sauvegarde) ou on refuse d'annuler. */
 const RACKS_AT=1795791260605,renumEmp=c=>RANDO?c:String(c||'').replace(SKI?/^(HD|HG|WS|WN)(\s?)(\d+)(?=\.|$)/:/^(G)(\s?)(\d+)(?=\.|$)/,(m,z,sp,n)=>z+sp+(+n+1));
@@ -753,9 +761,9 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}if(ty
 let role='entrepot';try{role=localStorage.getItem(KEY+'-role')||'entrepot';}catch(e){}
 const st={tab:'search',q:'',fType:'',fGenre:'',fMarque:'',fModele:'',fAnnee:'',fZone:'',fRack:'',fNiv:'',fCouleur:'',fSerrage:'',fTailles:[],focus:null,focusOrder:null,open:null,armed:null,sh:{step:null,v:{},hist:[],q:1},sq:'',sqType:''};
 if(role==='magasin')st.tab='cmd';
-const ZONE_OF=RANDO?{ED:'ED',AG:'RA',AD:'RA',BG:'RB',BD:'RB',SD:'SK',Z:'CT',ARR:'ARR'}:SKI?{WS:'BF',WN:'BF',HG:'BH',HD:'BH',BH:'BH',FS:'FS',MUR:'SK',FEN:'SK',EN:'EN',ED:'ED',ARR:'ARR',Z:'CT'}:{D:'D',G:'G',MG:'M',MD:'M',F:'F',E:'E',BAV:'B',BAR:'B',BM:'M',SG:'G',SB:'B',ARR:'ARR'};
-const ZONE_LBL=RANDO?{ED:'Racks de l\'entrée',RA:'Rangée A (face à ED 1)',RB:'Rangée B (face à ED 2)',SK:'Skis debout',CT:'Zones cartons (au sol)',ARR:'Zone d\'arrivée'}:SKI?{BF:'Bottes femme',BH:'Bottes homme',FS:'Fond côté ski',SK:'Skis',EN:'Rack de l\'entrée',ED:'Racks à droite de l\'entrée',ARR:'Zone d\'arrivée',CT:'Zones cartons (au sol)'}:{ARR:'Zone d\'arrivée',D:'Droite',G:'Gauche',M:'Milieu',F:'Fond',E:'Étagère',B:'Bloc'};
-const zoneOf=emp=>ZONE_OF[(/^[A-Z]+/.exec(emp||'')||[''])[0]]||'';
+const ZONE_OF=RANDO?{EN:'ED',AG:'RA',AD:'RA',BG:'RB',BD:'RB',SD:'SK',Z:'CT',ARR:'ARR'}:SKI?{WS:'BF',WN:'BF',HG:'BH',HD:'BH',BH:'BH',FS:'FS',MUR:'SK',FEN:'SK',EN:'EN',ED:'ED',ARR:'ARR',Z:'CT'}:{D:'D',G:'G',MG:'M',MD:'M',F:'F',E:'E',BAV:'B',BAR:'B',BM:'M',SG:'G',SB:'B',ARR:'ARR'};
+const ZONE_LBL=RANDO?{ED:'Racks EN 2-EN 3 (entrée)',RA:'Rangée A',RB:'Rangée B',SK:'Skis debout',CT:'Zones cartons (au sol)',ARR:'Zone d\'arrivée'}:SKI?{BF:'Bottes femme',BH:'Bottes homme',FS:'Fond côté ski',SK:'Skis',EN:'Rack EN 1 (à gauche de l\'entrée)',ED:'Racks EN 2-EN 3 (à droite de l\'entrée)',ARR:'Zone d\'arrivée',CT:'Zones cartons (au sol)'}:{ARR:'Zone d\'arrivée',D:'Droite',G:'Gauche',M:'Milieu',F:'Fond',E:'Étagère',B:'Bloc'};
+const zoneOf=emp=>SKI&&!RANDO&&/^EN[23]\./.test(emp||'')?'ED':ZONE_OF[(/^[A-Z]+/.exec(emp||'')||[''])[0]]||'';
 function sizeRankStr(t){const h=/\//.test(t)?.25:0;if(/cm/.test(t))return 100+parseFloat(t)+h;const n=parseFloat(t);if(!isNaN(n))return n+h;if(!isNaN(n))return n;const i=S.sizesF.indexOf(t);return 200+(i<0?99:i);}
 
 /* ---------- Utilitaires ---------- */
@@ -968,8 +976,9 @@ function vSearch(){
     <div class="list">${list.length?list.map(a=>artRow(a)).join(''):`<div class="empty">Aucun article ne correspond.${role==='entrepot'?' Ajoutez-le avec « Nouvel article ».':''}</div>`}</div>`;}
 
 function chip(code,l,H,count){
-  const c=count[code],n=c?c.l:0,m=c?c.m.size:0,p=c?c.p:0;const cls=['chip',n?'has':'',H.has(code)?'hit':''].join(' ');
+  const c=count[code],n=c?c.l:0,m=c?c.m.size:0,p=c?c.p:0,x=c&&c.x||0;const cls=['chip',n?'has':'',H.has(code)?'hit':'',x?'ext':'',x&&x===p?'extonly':''].join(' ');
   let txt=n?`${m} modèle${m>1?'s':''} · ${n} taille${n>1?'s':''} · ${p} pièce${p>1?'s':''}`:'vide';
+  if(isShared(code)&&n)txt+=` (${KIND_ME.n.toLowerCase()} : ${p-x} · ${KIND_EXT.n.toLowerCase()}, ${KIND_EXT.app} : ${x})`;
   /* case orange : ce que la recherche trouve ici, puis le total de l'emplacement */
   const f=count.__hit&&count.__hit[code];
   if(f){const ms=[...f.m.values()].sort((x,y)=>y.p-x.p),show=ms.slice(0,6);
@@ -989,8 +998,8 @@ const pairOf=c=>{const m=/^([A-Z]+)(\d+\.[1-9])$/.exec(c||'');return m&&PAIRZ[m[
 /* mesures à part d'un emplacement (aussi « HD 0.1 » écrit avec un espace) ; pour un niveau partagé, celles de l'autre côté valent aussi */
 const overOf=(d,c)=>{const f=x=>x&&(d.over[x]||d.over[x.replace(/^([A-Z]+)/,'$1 ')]),q=pairOf(c);const o=f(c)||(q?f(q):null);return o?Object.fromEntries(Object.entries(o).filter(([,v])=>v!=null&&v!=='')):null;}; /* une mesure laissée vide garde celle du groupe */
 function locDims(code){const d=dims(),m=/^([A-Z]+)(\d+)\.(\d)$/.exec(code||'');if(!m||m[3]==='0')return {L:0,P:0,H:0,pose:''};const[,z,r,l]=m;let g=null,o=null;
-  if(RANDO){g=z==='ED'?d.locs['ED'+l]:z==='AG'||z==='AD'?d.locs['RA'+l]:z==='BG'||z==='BD'?d.locs['RB'+l]:null;o=overOf(d,code);const x=Object.assign({},g||{},o||{});return {L:x.L||0,P:x.P?(/^[AB][GD]$/.test(z)?x.P/2:x.P):0,H:x.H||0,pose:(g&&g.pose)||''};}
-  if(SKI){g=z==='WS'||z==='WN'?d.locs['BF'+l]:z==='HG'||z==='HD'?Object.assign({},d.locs['BF'+l]||{},...Object.entries(d.locs['BH'+l]||{}).filter(([,v])=>v!=null&&v!=='').map(([k,v])=>({[k]:v}))):z==='FS'?(d.locs['FS'+l]||d.locs.FS):z==='EN'?d.locs['EN'+l]:z==='ED'?d.locs['ED'+l]:null;o=overOf(d,code);const x=Object.assign({},g||{},o||{});
+  if(RANDO){g=z==='EN'||z==='ED'?d.locs['ED'+l]:z==='AG'||z==='AD'?d.locs['RA'+l]:z==='BG'||z==='BD'?d.locs['RB'+l]:null;o=overOf(d,code);const x=Object.assign({},g||{},o||{});return {L:x.L||0,P:x.P?(/^[AB][GD]$/.test(z)?x.P/2:x.P):0,H:x.H||0,pose:(g&&g.pose)||''};}
+  if(SKI){g=z==='WS'||z==='WN'?d.locs['BF'+l]:z==='HG'||z==='HD'?Object.assign({},d.locs['BF'+l]||{},...Object.entries(d.locs['BH'+l]||{}).filter(([,v])=>v!=null&&v!=='').map(([k,v])=>({[k]:v}))):z==='FS'?(d.locs['FS'+l]||d.locs.FS):z==='EN'?d.locs[(r==='1'?'EN':'ED')+l]:z==='ED'?d.locs['ED'+l]:null;o=overOf(d,code);const x=Object.assign({},g||{},o||{});
     const w5=z==='FS'?d.locs['BF'+l]||d.locs.BF1:null,wP=w5&&w5.P||0;
     if(z==='FS')return {L:x.L?x.L+wP:0,P:x.P||0,H:x.H||0,pose:(g&&g.pose)||'',deep:wP&&x.P?{len:wP,P:x.P+FSN}:null}; /* fond : FS1 + le bout derrière W5 (pleine profondeur) */
     /* rack H : profondeur d'un côté = mesure à part (d'un côté, comme les racks W), sinon la moitié de « Bottes homme » (profondeur totale), sinon celle des racks W */
@@ -1020,7 +1029,7 @@ function typBox(t){const bs=dims().boxes.filter(b=>b.type===t&&b.L&&b.l&&b.H);if
 function modelBox(t,marque,modele){const bs=dims().boxes.filter(b=>b.type===t&&b.L&&b.l&&b.H&&(!b.marque||norm(b.marque)===norm(marque))&&(!b.modele||norm(b.modele)===norm(modele)));
   const spec=bs.filter(b=>b.modele),use=spec.length?spec:bs.filter(b=>b.marque);if(!use.length)return null;return use.slice().sort((x,y)=>y.L*y.l*y.H-x.L*x.l*x.H)[0];}
 /* part déjà prise : chaque boîte rangée compte 1 / (nombre de boîtes de son format qui tiennent ici) */
-function locUse(code){let f=0;const q2=pairOf(code);S.articles.forEach(a=>{if(a.emp!==code&&a.emp!==q2)return;const q=qOf(a);if(!q)return;const c=slotCap(a.emp,boxOf(a));if(c)f+=q/c;});return f;}
+function locUse(code){let f=0;const q2=pairOf(code);allArts().forEach(a=>{if(a.emp!==code&&a.emp!==q2)return;const q=qOf(a);if(!q)return;const c=slotCap(a.emp,boxOf(a));if(c)f+=q/c;});return f;}
 function locFree(code,b){const c=slotCap(code,b);return c?Math.max(0,Math.floor((1-locUse(code))*c+1e-6)):null;}
 /* ---------- Déplacer des articles (menu Déplacer et 3D) ----------
    L'article change d'emplacement ; s'il existe déjà là-bas (même modèle, taille, couleur), les quantités s'additionnent
@@ -1105,7 +1114,7 @@ const P3D=(()=>{
   let lib=null,T3=null,R=null,scene,camera,controls,host=null,anim=null,lit=new Set();
   let gR=null,gB=null,sigR='',sigB='',hitsL=[],IM=null,inst=[],occ={},sel=null,hov=null,dest=null,drag=null,down=null,moveMode=false,stackMode=false,AM=new Map(),BCOL=new Map();
   const pick=new Map(); /* article choisi -> nombre de boîtes à déplacer */
-  const BASE=15,SH=3,ML=248,NM=6,T=ML*NM,Mx=211,Mw=105,Gw=108,Gx=60-Gw,Dx=Mx+Mw+114,PLx=70,DL=244,sG=T/5,LVD=51,SKA=150,SKM=210,SKW=60,SKX=Gx-SKA-SKW,ENX=Gx+Gw/2-DL/2,ENZ=T+10+DL+180,FZ0=T-5*sG+(sG-DL)/2,BMZ=FZ0+100,MSH=BMZ+60-3,FB0=Gx,FB1=Dx,FDP=116+FSN,FBS=Gx+Gw-FB0,EDX=Dx+62,EDZ=ENZ+76-117,EDL=362,EDP=117; /* ED1-ED2 (ski) : contre le mur de l'entrée, après le rack de droite du snow */ /* FZ0 : face avant du fond, collé au bout de G5/W5 et D5 ; 100 cm de passage ; BMZ : zone au bout de M6 ; MSH : la rangée du milieu avancée vers l'entrée */
+  const BASE=15,SH=3,ML=248,NM=6,T=ML*NM,Mx=211,Mw=105,Gw=108,Gx=60-Gw,Dx=Mx+Mw+114,PLx=70,DL=244,sG=T/5,LVD=51,SKA=150,SKM=210,SKW=60,SKX=Gx-SKA-SKW,ENX=Gx+Gw/2-DL/2,ENZ=T+10+DL+180,FZ0=T-5*sG+(sG-DL)/2,BMZ=FZ0+100,MSH=BMZ+60-3,FB0=Gx,FB1=Dx,FDP=116+FSN,FBS=Gx+Gw-FB0,EDX=Dx+62,EDZ=ENZ+76-117,EDL=362,EDP=117,ENR=EDX-145; /* ED1-ED2 (ski) : contre le mur de l'entrée, après le rack de droite du snow */ /* FZ0 : face avant du fond, collé au bout de G5/W5 et D5 ; 100 cm de passage ; BMZ : zone au bout de M6 ; MSH : la rangée du milieu avancée vers l'entrée */
   const VIEWS={all:{p:[-900,1900,T+1350],t:[330,60,T/2+100]},ent:{p:[(Mx+Mw+Dx)/2,190,T+180],t:[(Mx+Mw+Dx)/2,110,T-700]},top:{p:[420,3300,T/2+201],t:[420,0,T/2+200]},pl:{p:[Mx-20,210,T*.7],t:[PLx+10,75,T*.47]}};
   const DEFB=BOX_DEF;
   if(SKI)Object.assign(VIEWS,{all:{p:[-1150,2300,T+1550],t:[250,60,T/2+120]},ent:{p:[Gx-SKA/2,190,T+180],t:[Gx-SKA/2,110,T-700]},top:{p:[380,3900,T/2+201],t:[380,0,T/2+200]},pl:{p:[-560,360,T+360],t:[-380,0,T*.4]}});
@@ -1180,12 +1189,13 @@ const P3D=(()=>{
       segs:[{u:0,len:FB1-FB0,code:l=>`FS1.${l}`,deep:{u0:0,u1:FBS}}]})); /* FS1 + FS2 fusionnés : pleine profondeur derrière W5 */ /* un seul rack ; le bout derrière W5 (FS2) est tout au ski */
     {const o={ax:'x',ox:ENX,oz:ENZ,fd:1,len:DL,dep:76,levels:[1,2,3],slotLevels:[2,3],code:l=>`EN1.${l}`};tops.push(rack(o)); /* rack de l'entrée, contre le mur */
       slot('EN1.1',frame('x',ENX,ENZ,1),DL,76,o.ys[0]+SH,o.hs[0],{ax:'x',o0:ENX,flip:isFlip('x',1),skis:true});}
-    {const g=new T3.Mesh(new T3.BoxGeometry(EDL*2-4,240,EDP),mGhost);g.position.set(EDX+EDL,120,EDZ+EDP/2);gR.add(g);floorText('RAYON RANDO · autre appli',EDX+EDL,EDZ-120,34);} /* ED1, ED2 : passés au rayon rando */
+    [2,3].forEach(r=>{const x=ENR+(r-2)*EDL,o={ax:'x',ox:x,oz:EDZ,fd:1,len:EDL-4,dep:EDP,levels:[1,2,3],slotLevels:[2,3],code:l=>`EN${r}.${l}`};tops.push(rack(o)); /* EN2, EN3 : partagés avec la rando */
+      slot(`EN${r}.1`,frame('x',x,EDZ,1),EDL-4,EDP,o.ys[0]+SH,o.hs[0],{ax:'x',o0:x,flip:isFlip('x',1),skis:true});});floorText('RAYON RANDO · autre appli',EDX+EDL,EDZ-260,34);
     {const CX=WX+45;for(let r=0;r<=5;r++){const z0=HZ(r),z1=z0+DL;cartonZone(`Z${r+4}`,CX,z0+2,50,z1-z0-4);floorText(`Z${r+4}`,CX+25,(z0+z1)/2,22,Math.PI/2);}} /* allée côté mur : 50 cm au milieu, le long des racks H */
     const PAS=60;cartonZone('Z1',ENX,ENZ-PAS-40,DL,40,'x');floorText('Z1',ENX+DL/2,ENZ-PAS-20,22); /* 40 cm devant EN1, après un passage de 60 cm */
     const TOP=Math.max(...tops),yT=TOP+30;
     for(let r=1;r<=5;r++){const z=T-r*sG+sG/2;sprite(`W${r+1}`,Gx+Gw/2,yT,z,30);sprite(`H${r+1}`,MX+MW/2,yT,HZ(r)+DL/2,30);}
-    sprite('W1',Gx+Gw/2,yT,T+10+DL/2,30);sprite('H1',MX+MW/2,yT,HZ(0)+DL/2,30);sprite('FOND côté ski · FS1',(FB0+FB1)/2,yT,WZ+60,28);sprite('EN1 · entrée',ENX+DL/2,yT,ENZ+38,26);
+    sprite('W1',Gx+Gw/2,yT,T+10+DL/2,30);sprite('H1',MX+MW/2,yT,HZ(0)+DL/2,30);sprite('FOND côté ski · FS1',(FB0+FB1)/2,yT,WZ+60,28);sprite('EN1 · entrée',ENX+DL/2,yT,ENZ+38,26);sprite('EN2 · ski + rando',ENR+EDL/2,yT,EDZ+58,24);sprite('EN3 · ski + rando',ENR+EDL*1.5,yT,EDZ+58,24);
     floorText('ALLÉE',Gx-SKA/2,T*.55,40,Math.PI/2);floorText('ALLÉE',WX+38,T*.55,30,Math.PI/2);floorText('RAYON SNOW · autre appli',(Mx+Dx)/2,T/2,34,Math.PI/2);floorText('▲ ENTRÉE',Mx+Mw/2,T+150+MSH,60);
     {const z0=FZ0-FDP,z1=HZ(5)-10;cartonZone('Z10',MX,z0,MW,z1-z0);floorText('Z10',MX+MW/2,(z0+z1)/2,22);sprite('BOUT H6',MX+MW/2,70,(z0+z1)/2,20);} /* bout de H5 : largeur du rack ; s'arrête au niveau du dos du fond FS1, le passage du fond (côté fenêtre) reste libre */
     {const m=new T3.Mesh(new T3.PlaneGeometry(8,HZ(0)+DL-(FZ0-160)),new T3.MeshBasicMaterial({color:0x5b6573}));m.rotation.x=-Math.PI/2;m.position.set(WX-4,.9,(HZ(0)+DL+FZ0-160)/2);gR.add(m);floorText('MUR',WX+16,FZ0+40,20,Math.PI/2);}} /* dépôt au sol au bout de H5, côté fond */ /* la même zone que le snow, devant M1 */
@@ -1199,9 +1209,9 @@ const P3D=(()=>{
     for(let r=1;r<=NM;r++){const g=new T3.Mesh(new T3.BoxGeometry(Mw,200,ML-6),mGhost);g.position.set(Mx+Mw/2,100,T-r*ML+ML/2+MSH);gR.add(g);}
     floorText('RAYON SNOW · autre appli',(Mx+Dx)/2,T/2,34,Math.PI/2);floorText('RAYON SKI · autre appli',Gx-160,T/2,34,Math.PI/2);
     /* ED1, ED2 : niveau 1 skis debout, 2 et 3 boîtes ; Z1-Z2 : 40 cm devant, après 60 cm de passage */
-    [1,2].forEach(r=>{const x=EDX+(r-1)*EDL,o={ax:'x',ox:x,oz:EDZ,fd:1,len:EDL-4,dep:EDP,levels:[1,2,3],slotLevels:[2,3],code:l=>`ED${r}.${l}`};tops.push(rack(o));
-      slot(`ED${r}.1`,frame('x',x,EDZ,1),EDL-4,EDP,o.ys[0]+SH,o.hs[0],{ax:'x',o0:x,flip:isFlip('x',1),skis:true});
-      cartonZone(`Z${r}`,x,EDZ-PAS-40,EDL-4,40,'x');floorText(`Z${r}`,x+EDL/2,EDZ-PAS-20,22);});
+    [2,3].forEach(r=>{const x=ENR+(r-2)*EDL,o={ax:'x',ox:x,oz:EDZ,fd:1,len:EDL-4,dep:EDP,levels:[1,2,3],slotLevels:[2,3],code:l=>`EN${r}.${l}`};tops.push(rack(o));
+      slot(`EN${r}.1`,frame('x',x,EDZ,1),EDL-4,EDP,o.ys[0]+SH,o.hs[0],{ax:'x',o0:x,flip:isFlip('x',1),skis:true});
+      cartonZone(`Z${r-1}`,x,EDZ-PAS-40,EDL-4,40,'x');floorText(`Z${r-1}`,x+EDL/2,EDZ-PAS-20,22);});
     floorText('ALLÉE',(AX+BX+EDP)/2,EDZ-PAS-40-GAP/2,34);
     /* rangée A : 6 racks de 244 × 62 (comme le snow), 4 niveaux ; rangée B : 4 racks de 362 × 117, 4 niveaux, double face */
     for(let r=1;r<=6;r++)tops.push(rack({ax:'z',ox:AX,oz:Z0-r*364,fd:1,len:362,dep:ADP,levels:[1,2,3,4],nlev:4,split:true,code:(l,sd)=>`A${sd}${r}.${l}`})); /* AG côté snow, AD côté allée */
@@ -1213,7 +1223,7 @@ const P3D=(()=>{
     {const z1=Z0-6*364-60,m=new T3.Mesh(new T3.PlaneGeometry(8,EDZ+EDP-z1),new T3.MeshBasicMaterial({color:0x5b6573}));m.rotation.x=-Math.PI/2;m.position.set(WALL,.9,(EDZ+EDP+z1)/2);gR.add(m);floorText('MUR',WALL-20,z1+60,20,Math.PI/2);}
     const TOP=Math.max(...tops),yT=TOP+30;
     for(let r=1;r<=6;r++)sprite(`A${r}`,AX+ADP/2,yT,Z0-r*364+181,30);for(let r=1;r<=4;r++)sprite(`B${r}`,BX+EDP/2,yT,Z0-r*364+181,30);
-    sprite('ED1',EDX+EDL/2,yT,EDZ+58,26);sprite('ED2',EDX+EDL*1.5,yT,EDZ+58,26);
+    sprite('EN2 · rando + ski',ENR+EDL/2,yT,EDZ+58,24);sprite('EN3 · rando + ski',ENR+EDL*1.5,yT,EDZ+58,24);
     floorText('ALLÉE',(AX+ADP+BX)/2,Z0-700,34,Math.PI/2);floorText('▲ ENTRÉE',Mx+Mw/2,T+150+MSH,60);}
   function buildRacks(){if(gR){scene.remove(gR);gR.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material&&o.material.map)o.material.map.dispose();});}
     gR=new T3.Group();scene.add(gR);hitsL=[];const tops=[];
@@ -1237,7 +1247,7 @@ const P3D=(()=>{
     /* G0, devant G1 : bottes de ski femme (côté ski, niveau 3) ; skis debout le long du mur */
     {const z=T+10;tops.push(rack({ax:'z',ox:Gx+Gw,oz:z,fd:-1,len:DL,dep:Gw,levels:[1,2,3,4],nlev:4,slotLevels:[1,2],code:l=>`G1.${l}`,half:true}));sprite('G1',Gx+Gw*.5,yT,z+DL/2,30);solZone(Gx+Gw+2,z,40,DL,'SG1');sprite('PIED G1',Gx+Gw+22,70,z+DL/2,18);sprite('ski : niv. 3-4 et face allée ski',Gx+Gw*.5,yT-40,z+DL/2,20,true);}
     {rack({ax:'x',ox:ENX,oz:ENZ,fd:1,len:DL,dep:76,levels:[1,2,3],code:l=>`EN1.${l}`,noSlot:true});sprite('EN1 · ski',ENX+DL/2,yT,ENZ+38,24,true);}
-    [1,2].forEach(r=>{rack({ax:'x',ox:EDX+(r-1)*EDL,oz:EDZ,fd:1,len:EDL-4,dep:EDP,levels:[1,2,3],H:[188,80,80],code:l=>`ED${r}.${l}`,noSlot:true});sprite(`ED${r} · ski`,EDX+EDL*(r-.5),yT,EDZ+58,24,true);}); /* racks ED : appli Ski */ /* rack de l'entrée : appli Ski */
+    [2,3].forEach(r=>{rack({ax:'x',ox:ENR+(r-2)*EDL,oz:EDZ,fd:1,len:EDL-4,dep:EDP,levels:[1,2,3],H:[188,80,80],code:l=>`EN${r}.${l}`,noSlot:true});sprite(`EN${r} · ski + rando`,ENR+EDL*(r-1.5),yT,EDZ+58,24,true);}); /* racks ED : appli Ski */ /* rack de l'entrée : appli Ski */
     /* (la rangée bottes homme et les skis du mur sont dans l'appli Ski) */
     for(let r=1;r<=NM;r++)sprite(`M${r}`,Mx+Mw/2,yT,T-r*ML+ML/2+MSH,34);
     sprite('FOND F1',(Gx+Gw+FB1)/2,yT,FZ0-32,34);sprite('SKI (arrière du fond)',(Gx+Gw+FB1)/2,yT-40,FZ0-FDP+30,24,true);sprite('FS2 · ski',(FB0+Gx+Gw)/2,yT,FZ0-FDP/2,22,true);solZone(Mx,BMZ,Mw,60);sprite('BOUT M6',Mx+Mw/2,70,BMZ+30,20);sprite('ÉTAGÈRE E1',Dx+31,yT,T+115,34);sprite('BAV',Dx+31,yT,T+230,34);sprite('BAR',Dx+31,yT,T+330,34);solZone(Dx-42,T+290,40,80,'SB1');sprite('DEVANT BAR',Dx-22,70,T+330,18);
@@ -1278,7 +1288,7 @@ const P3D=(()=>{
   function geo(hm){const {len,dep,h,deepZ}=hm.userData,d=dimOf(hm.userData.code),dz=deepZ&&d.deep?{u0:deepZ.u0,u1:deepZ.u0+d.deep.len,Pn:d.P}:null;
     return {Lc:d.L||len,Pc:dz?d.deep.P:d.P||dep,Hc:d.H||h,pose:d.pose||'plat',known:!!(d.L&&d.P&&d.H),zone:dz};}
   function buildBoxes(){
-    occ={};const by={};S.articles.forEach(a=>{if(!a.emp||qOf(a)<=0)return;(by[a.emp]=by[a.emp]||[]).push(a);const o=occ[a.emp]=occ[a.emp]||{p:0,t:{},m:new Map(),n:0,over:0,cap:0};const n=qOf(a);o.p+=n;o.t[a.type]=(o.t[a.type]||0)+n;const k=gkey(a),x=o.m.get(k)||{a,n:0};x.n+=n;o.m.set(k,x);});
+    occ={};const by={};allArts().forEach(a=>{if(!a.emp||qOf(a)<=0)return;(by[a.emp]=by[a.emp]||[]).push(a);const o=occ[a.emp]=occ[a.emp]||{p:0,t:{},m:new Map(),n:0,over:0,cap:0};const n=qOf(a);o.p+=n;o.t[a.type]=(o.t[a.type]||0)+n;const k=gkey(a),x=o.m.get(k)||{a,n:0};x.n+=n;o.m.set(k,x);});
     if(gB){scene.remove(gB);gB.traverse(o=>o.geometry&&o.geometry.dispose());}gB=new T3.Group();scene.add(gB);inst=[];IM=null;const cells=[];
     hitsL.forEach(hm=>{const {code,F,len,y}=hm.userData,list=by[code];if(!list)return;
       if(hm.userData.skis){let i=0;const o=occ[code];o.known=false;list.forEach(a=>{const L=parseFloat(a.taille)||165;for(let k=0;k<Math.min(qOf(a),300);k++,i++){const per=Math.floor(len/5),row=Math.floor(i/per);if(row>3){o.over++;continue;}
@@ -1295,12 +1305,12 @@ const P3D=(()=>{
   /* couleurs : par type, par marque (les plus grosses marques d'abord) ou une par modèle */
   const hueCol=s=>{let h=7;for(const ch of s)h=(h*31+ch.charCodeAt(0))>>>0;return `hsl(${h%360},${55+h%25}%,${44+(h>>9)%16}%)`;};
   function brandCols(){const n=new Map();S.articles.forEach(a=>n.set(a.marque,(n.get(a.marque)||0)+qOf(a)));BCOL=new Map([...n.entries()].sort((x,y)=>y[1]-x[1]||x[0].localeCompare(y[0])).map(([b],i)=>[b,i<PAL.length?PAL[i]:hueCol(b)]));}
-  const baseCol=a=>{const m=p3dCol();return m==='type'?TC[a.type]||TC.botte:m==='marque'?BCOL.get(a.marque)||'#9aa5b1':hueCol(gkey(a));};
+  const baseCol=a=>{if(a._ext)return '#8b5cf6';const m=p3dCol();return m==='type'?TC[a.type]||TC.botte:m==='marque'?BCOL.get(a.marque)||'#9aa5b1':hueCol(gkey(a));};
   function hitIds(){const fo=focusOrd();if(fo)return new Set(fo.lines.map(l=>l.aid).filter(Boolean));if(st.focus)return new Set([st.focus]);if(!filtering())return null;return new Set(S.articles.filter(a=>matches(a)).map(a=>a.id));}
   function recolor(){if(IM){const c=new T3.Color(),HI=hitIds();inst.forEach((x,i)=>{const a=A(x.aid);if(pick.has(x.aid))c.set(SELC);else if(HI&&lit.has(x.code)&&!HI.has(x.aid)){c.set('#d3d7dd');c.offsetHSL(0,0,((i*37)%5-2)/100);}else{c.set(a?baseCol(a):'#888888');c.offsetHSL(0,0,((i*37)%7-3)/100);}IM.setColorAt(i,c);});IM.instanceColor.needsUpdate=true;}legend();}
   function legend(){const L=document.getElementById('p3dLeg');if(!L)return;const sw=(c,t)=>`<span><i style="width:12px;height:12px;border-radius:3px;background:${c}"></i>${t}</span>`,m=p3dCol();
     let h=m==='type'?Object.keys(TC).map(k=>sw(TC[k],TN[k])).join(''):m==='marque'?[...BCOL.entries()].map(([b,c])=>sw(c,esc(b))).join(''):'<span>Une couleur par modèle : survolez ou touchez une boîte pour voir lequel.</span>';
-    L.innerHTML=h+sw(SELC,'Boîtes choisies')+'<span>Chaque boîte est dessinée à sa taille, rangée selon les mesures de Réglages.</span>';}
+    L.innerHTML=h+(EXT.length?sw('#8b5cf6',`${KIND_EXT.n} (${KIND_EXT.app})`):'')+sw(SELC,'Boîtes choisies')+'<span>Chaque boîte est dessinée à sa taille, rangée selon les mesures de Réglages.</span>';}
   function paint(){const ac=css('--accent')||'#ff7a33';hitsL.forEach(h=>{const c=h.userData.code,m=h.material;
     if(c===dest){m.color.set('#35c46a');m.opacity=.42;}else{m.color.set(ac);m.opacity=c===sel?.28:lit.has(c)?.3:c===hov?.12:0;}});}
   const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=spc(txt);return e;};
@@ -1311,8 +1321,9 @@ const P3D=(()=>{
     if(lastMove&&JSON.stringify(S.articles)===lastMove.after){const w=el('div','p3d-ok');w.append(el('span',null,`✓ ${pl(lastMove.n,'boîte déplacée','boîtes déplacées')} vers ${lastMove.to}`),
       btn('Annuler ce déplacement','sm',undoLastMove));side.append(w);}
     if(pick.size)pickPanel(side);else if(sel)levelPanel(side);else allPanel(side);}
-  function allPanel(side){const v=Object.values(occ),tot=v.reduce((a,o)=>a+o.p,0),b=v.reduce((a,o)=>a+(o.t.botte||0),0),f=v.reduce((a,o)=>a+(o.t.fix||0),0);
+  function allPanel(side){const v=Object.values(occ),xn=EXT.reduce((t,a)=>t+qOf(a),0),tot=v.reduce((a,o)=>a+o.p,0)-xn,b=v.reduce((a,o)=>a+(o.t.botte||0),0)-xn,f=v.reduce((a,o)=>a+(o.t.fix||0),0);
     side.append(el('div','opt','Tout l\'entrepôt, en direct'));nums(side,SKI?[[b.toLocaleString('fr-FR'),'chaussures'],[v.reduce((a,o)=>a+(o.t.board||0),0).toLocaleString('fr-FR'),'paires de skis']]:[[tot.toLocaleString('fr-FR'),'boîtes'],[b.toLocaleString('fr-FR'),'bottes'],[f.toLocaleString('fr-FR'),'fixations']]);
+    if(xn)side.append(el('p','opt',`+ ${pl(xn,'boîte','boîtes')} de ${KIND_EXT.n.toLowerCase()} (${KIND_EXT.app}) en EN 2-EN 3, en violet.`));
     side.append(el('p','opt',(lit.size?`${pl(lit.size,'emplacement','emplacements')} en orange. `:'')+'Touchez une boîte pour la choisir (Ctrl + clic pour en ajouter), ou un niveau vide pour voir son contenu.'));
     const full=Object.entries(occ).filter(([,o])=>o.over>0&&o.known).sort((x,y)=>y[1].over-x[1].over);
     if(full.length){side.append(el('p','p3d-warn',`D'après les mesures, ${pl(full.length,'niveau a','niveaux ont')} plus de boîtes que de place (non dessinées) :`));const ul=el('ul','p3d-list');
@@ -1324,8 +1335,8 @@ const P3D=(()=>{
     if(g)side.append(el('p','opt',g.known?`Mesures : ${fmtD({L:g.Lc,P:g.Pc,H:g.Hc},['L','P','H'])} cm${POSE[g.pose]?' · '+POSE[g.pose].toLowerCase():''} · place pour ~${cap} boîtes ${d.p?'de ce format':'de bottes'}`:'Pas encore mesuré : taille estimée.'));
     if(d.over)side.append(el('p','p3d-warn',d.known?`${pl(d.over,'boîte ne rentre','boîtes ne rentrent')} pas avec ces mesures (non ${d.over>1?'dessinées':'dessinée'}). À vérifier : mesures, pose ou stock.`:`${pl(d.over,'boîte non dessinée','boîtes non dessinées')} : cet emplacement n'est pas encore mesuré.`));
     if(!d.p)side.append(el('p','opt','Emplacement vide.'));
-    else{const ul=el('ul','p3d-list');[...d.m.values()].sort((x,y)=>y.n-x.n).forEach(x=>{const li=el('li','click'),t=el('span'),s=el('i','p3d-sw');s.style.background=baseCol(x.a);t.append(s,document.createTextNode(gname(x.a)+(x.a.cote==='D'?' · à droite':'')));li.append(t,el('span',null,String(x.n)));
-      li.title='Choisir ces boîtes';li.addEventListener('click',()=>{pick.clear();S.articles.filter(a=>a.emp===sel&&gkey(a)===gkey(x.a)&&qOf(a)>0).forEach(a=>pick.set(a.id,qOf(a)));recolor();info();});ul.append(li);});
+    else{const ul=el('ul','p3d-list');[...d.m.values()].sort((x,y)=>y.n-x.n).forEach(x=>{const xa=x.a._ext,li=el('li',xa?'':'click'),t=el('span'),s=el('i','p3d-sw');s.style.background=baseCol(x.a);t.append(s,document.createTextNode((xa?KIND_EXT.ic+' '+KIND_EXT.n+' ('+KIND_EXT.app+') · ':isShared(sel)?KIND_ME.ic+' ':'')+gname(x.a)+(x.a.cote==='D'?' · à droite':'')));li.append(t,el('span',null,String(x.n)));
+      if(xa){li.title='Rangées par l\'autre appli : lecture seule';ul.append(li);return;}li.title='Choisir ces boîtes';li.addEventListener('click',()=>{pick.clear();S.articles.filter(a=>a.emp===sel&&gkey(a)===gkey(x.a)&&qOf(a)>0).forEach(a=>pick.set(a.id,qOf(a)));recolor();info();});ul.append(li);});
       side.append(ul,el('p','opt','Touchez un modèle pour choisir ses boîtes.'));}
     side.append(btn('Tout l\'entrepôt','sm ghost',()=>{sel=null;paint();info();}));}
   function pickPanel(side){const L=[...pick.keys()].map(A).filter(Boolean),tot=()=>L.reduce((s,a)=>s+Math.min(qOf(a),pick.get(a.id)||0),0),head=el('div','p3d-code');
@@ -1379,7 +1390,7 @@ const P3D=(()=>{
       const hit=l||b;if(!hit)return null;const code=l?l.object.userData.code:bi.code,hm=hitsL.find(x=>x.userData.code===code),U=hm&&hm.userData;
       let side='G';if(U&&U.ax){const u=(U.ax==='z'?hit.point.z:hit.point.x)-U.o0,first=u<U.len/2;side=first!==U.flip?'G':'D';}
       return bi&&!l?{aid:bi.aid,code,side}:{code,side};};
-    const click=(e,add)=>{const h=at(e);
+    const click=(e,add)=>{const h=at(e);if(h&&h.aid&&/^x:/.test(h.aid))delete h.aid; /* boîte de l'autre appli : lecture seule */
       if(stackMode&&h&&h.aid&&!pick.has(h.aid)){doMove(h.code,null,h.aid);return;}
       if(stackMode&&h){toast('Touchez une boîte (d\'un autre modèle ou d\'une autre taille) pour poser dessus');return;}
       if(moveMode&&h){doMove(h.code,h.side);return;}
@@ -1393,7 +1404,7 @@ const P3D=(()=>{
       if(drag){if(!drag.moved&&down&&Math.hypot(e.clientX-down.x,e.clientY-down.y)>6)drag.moved=true;if(!drag.moved)return;const h=at(e),c=h?h.code:null;
         drag.side=h?h.side:'G';if(c!==dest){dest=c;paint();}tip(e,c?`Lâcher pour déplacer vers ${c} · ${drag.side==='D'?'à droite ➡':'⬅ à gauche'}${occ[c]&&occ[c].cap&&occ[c].known?` · place libre ~${Math.max(0,occ[c].cap-occ[c].p)}`:''}`:'Glissez jusqu’à un niveau');cv.style.cursor='grabbing';return;}
       if(e.pointerType!=='mouse'||e.buttons)return;const h=at(e),c=h?h.code:null;if(c!==hov){hov=c;paint();}
-      const a=h&&h.aid&&A(h.aid);tip(e,a?`${gname(a)} · ${szLbl(a.type,a.taille)} · ${h.code}`:c?`${c} · ${pl(occ[c]?occ[c].p:0,'boîte','boîtes')}`:'');cv.style.cursor=a&&pick.has(a.id)?'grab':h?'pointer':'default';});
+      const a=h&&h.aid&&A(h.aid);tip(e,a?`${a._ext?KIND_EXT.ic+' '+KIND_EXT.n+' ('+KIND_EXT.app+') · ':isShared(h.code)?KIND_ME.ic+' ':''}${gname(a)} · ${szLbl(a.type,a.taille)} · ${h.code}`:c?`${c} · ${pl(occ[c]?occ[c].p:0,'boîte','boîtes')}`:'');cv.style.cursor=a&&pick.has(a.id)?'grab':h?'pointer':'default';});
     cv.addEventListener('pointerup',e=>{const d=drag;drag=null;controls.enabled=true;
       if(d&&d.moved){const to=dest;dest=null;paint();tip(e,'');down=null;if(to)doMove(to,d.side);return;}
       if(down&&Math.hypot(e.clientX-down.x,e.clientY-down.y)<6)click(e,down.add);down=null;});
@@ -1405,9 +1416,9 @@ const P3D=(()=>{
       if(anim){const k=Math.min(1,(now-anim.s)/800),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;camera.position.lerpVectors(anim.p0,anim.p1,e);controls.target.lerpVectors(anim.t0,anim.t1,e);if(k>=1)anim=null;}
       controls.update();R.render(scene,camera);});}
   /* suit le stock et les mesures : racks refaits si les mesures changent, boîtes si le stock change */
-  function sync(){AM=new Map(S.articles.map(a=>[a.id,a]));const D=dims(),sr=JSON.stringify([D.locs,D.over,[...new Set(S.articles.filter(a=>/\.0$/.test(a.emp||'')&&qOf(a)>0).map(a=>a.emp))].sort()]); /* zones au sol occupées : à dessiner */if(sr!==sigR){sigR=sr;buildRacks();sigB='';}
+  function sync(){AM=new Map(allArts().map(a=>[a.id,a]));const D=dims(),sr=JSON.stringify([D.locs,D.over,[...new Set(S.articles.filter(a=>/\.0$/.test(a.emp||'')&&qOf(a)>0).map(a=>a.emp))].sort()]); /* zones au sol occupées : à dessiner */if(sr!==sigR){sigR=sr;buildRacks();sigB='';}
     brandCols();for(const id of [...pick.keys()])if(!AM.has(id))pick.delete(id);
-    const sb=JSON.stringify(S.articles.map(a=>[a.id,a.emp,qOf(a),a.type,a.marque,a.modele,a.genre,a.taille,a.cote||'',a.sideAt||0,a.on||'']))+JSON.stringify(D.boxes);if(sb!==sigB){sigB=sb;buildBoxes();}else recolor();}
+    const sb=JSON.stringify(allArts().map(a=>[a.id,a.emp,qOf(a),a.type,a.marque,a.modele,a.genre,a.taille,a.cote||'',a.sideAt||0,a.on||'']))+JSON.stringify(D.boxes);if(sb!==sigB){sigB=sb;buildBoxes();}else recolor();}
   function view(k){const v=VIEWS[k];if(!v||!camera)return;const p1=new T3.Vector3(...v.p),t1=new T3.Vector3(...v.t);
     if(matchMedia('(prefers-reduced-motion: reduce)').matches){camera.position.copy(p1);controls.target.copy(t1);return;}anim={p0:camera.position.clone(),t0:controls.target.clone(),p1,t1,s:performance.now()};}
   function size(){if(!host||!R)return;const st=document.getElementById('p3dStage');if(!st)return;const w=st.clientWidth,h=st.clientHeight;if(!w||!h)return;R.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
@@ -1436,11 +1447,11 @@ function planRando(H,count){const row=(lbl,inner)=>`<div class="rack"><span clas
     <div class="rd-col rd-b"><div class="mface rd-h rd-faces"><span>côté allée</span><span>côté mur</span><span class="rd-zh">au sol</span></div>${b}<div class="rd-hrow rd-front">${ctz('Z4','h')}<div class="ctz-sp"></div></div></div>
     <div class="rd-wall zone-lbl">mur</div>
     <div class="rd-gap"><span>allée</span></div>
-    <div class="rd-ent"><span>▲ Entrée</span></div>
-    <div class="rd-ed">${ctz('Z1','h')}<div class="pass">↕ passage</div>${row('ED1',chips('ED',1,H,count))}</div>
-    <div class="rd-ed rd-ed2">${ctz('Z2','h')}<div class="pass">↕ passage</div>${row('ED2',chips('ED',2,H,count))}</div>
-    <div class="rd-note mface">ED : contre le mur de l'entrée · niveau 1 skis debout · rangées A et B : 2 faces</div></div></div>
-    <div class="legend"><span><span class="chip">1</span>Vide</span><span><span class="chip has">1</span>Occupé</span><span><span class="chip hit">1</span>Résultat de la recherche</span><span><span class="chip blocked">✕</span>Inutilisable (boîtes d'en face)</span><span><span class="ctz-k"></span>Zone cartons au sol</span><span>Racks numérotés depuis l'entrée · niveau 1 en bas</span></div>`;}
+    <div class="rd-ent"><span>◀ Entrée</span></div>
+    <div class="rd-ed">${ctz('Z1','h')}<div class="pass">↕ passage</div>${row('EN2',chips('EN',2,H,count))}<div class="mface">en face de l'allée à gauche de A</div></div>
+    <div class="rd-ed rd-ed2">${ctz('Z2','h')}<div class="pass">↕ passage</div>${row('EN3',chips('EN',3,H,count))}<div class="mface">en face de l'allée entre A et B</div></div>
+    <div class="rd-note mface">EN 2, EN 3 : contre le mur, à droite de l'entrée · <b>bottes de rando + bottes de ski alpin</b> (appli Ski) · niveau 1 skis debout · rangées A et B : 2 faces</div></div></div>
+    <div class="legend"><span><span class="chip">1</span>Vide</span><span><span class="chip has">1</span>Occupé</span><span><span class="chip hit">1</span>Résultat de la recherche</span><span><span class="chip blocked">✕</span>Inutilisable (boîtes d'en face)</span><span><span class="ctz-k"></span>Zone cartons au sol</span><span><span class="chip-k-ext"></span>Avec des ${esc(KIND_EXT.n.toLowerCase())} (${esc(KIND_EXT.app)})</span><span>Racks numérotés depuis l'entrée · niveau 1 en bas</span></div>`;}
 /* plan 2D du rayon ski */
 function planSki(H,count){const row=(lbl,inner)=>`<div class="rack"><span class="rk">${lbl}</span>${inner}</div>`,ctz=(c,cls='')=>`<div class="ctz ${cls}" title="${esc(locLabel(c))}"><b>${c}</b>${chip(c,'📦',H,count)}</div>`,hrow=(c,rk)=>`<div class="hrow">${c?ctz(c):'<div class="ctz-sp"></div>'}${rk}</div>`;
   let f='',h=`<div class="hrow bh"><div class="ctz-sp"></div>${ctz('Z10','h')}</div>`;
@@ -1458,10 +1469,10 @@ function planSki(H,count){const row=(lbl,inner)=>`<div class="rack"><span class=
     <div class="pk-bot">
       <div class="pk-side b-en"><div class="mface" title="contre le mur">À GAUCHE DE L'ENTRÉE</div>${ctz('Z1','h')}<div class="pass">↕ passage</div>${row('EN1',chips('EN',1,H,count))}<div class="mface">niv. 1 : skis debout</div></div>
       <div class="ent"><span>▲ Entrée</span></div>
-      <div class="pk-side b-ed"><div class="mface" title="contre le mur">À DROITE DE L'ENTRÉE</div><div class="rack off" title="ED 1, ED 2 et leurs zones de stockage sont gérés par l'appli Rando"><span class="rk">ED1 · ED2 → rayon rando</span></div></div></div></div></div></div>
-    <div class="legend"><span><span class="chip">1</span>Vide</span><span><span class="chip has">1</span>Occupé</span><span><span class="chip hit">1</span>Résultat de la recherche</span><span><span class="chip blocked">✕</span>Inutilisable (boîtes d'en face)</span><span><span class="ctz-k"></span>Zone cartons au sol</span><span>Racks numérotés depuis l'entrée · niveau 1 en bas</span></div>`;}
+      <div class="pk-side b-ed"><div class="mface" title="contre le mur">À DROITE DE L'ENTRÉE · ski alpin + rando</div>${row('EN2',chips('EN',2,H,count))}${row('EN3',chips('EN',3,H,count))}<div class="mface">niv. 1 : skis debout</div></div></div></div></div></div>
+    <div class="legend"><span><span class="chip">1</span>Vide</span><span><span class="chip has">1</span>Occupé</span><span><span class="chip hit">1</span>Résultat de la recherche</span><span><span class="chip blocked">✕</span>Inutilisable (boîtes d'en face)</span><span><span class="ctz-k"></span>Zone cartons au sol</span><span><span class="chip-k-ext"></span>Avec des ${esc(KIND_EXT.n.toLowerCase())} (${esc(KIND_EXT.app)})</span><span>Racks numérotés depuis l'entrée · niveau 1 en bas</span></div>`;}
 function vPlan(){
-  const H=hits(),count={};S.articles.forEach(a=>{const c=count[a.emp]=count[a.emp]||{l:0,m:new Set(),p:0};c.l++;c.m.add([a.type,a.marque,a.modele,a.genre].join('|'));c.p+=qOf(a);});
+  const H=hits(),count={};allArts().forEach(a=>{const c=count[a.emp]=count[a.emp]||{l:0,m:new Set(),p:0,x:0};c.l++;c.m.add([a.type,a.marque,a.modele,a.genre].join('|'));c.p+=qOf(a);if(a._ext)c.x+=qOf(a);});
   if(!st.focus&&!focusOrd()&&filtering()){const h=count.__hit={};S.articles.filter(a=>matches(a)).forEach(a=>{const c=h[a.emp]=h[a.emp]||{m:new Map(),p:0};const k=[a.type,a.marque,a.modele,a.genre].join('|');
     const x=c.m.get(k)||{lbl:`${a.marque} ${a.modele} ${GENRE[a.genre]||''}`.trim(),p:0};x.p+=qOf(a);c.m.set(k,x);c.p+=qOf(a);});}
   const focusArt=st.focus&&art(st.focus);
@@ -1894,12 +1905,12 @@ function inventaireXlsx(){
    Droite : niveaux 1-2 = même capacité, niveau 3 à part. Milieu (MG et MD) : pareil, en plus petit.
    Fond, Gauche (fins de série), Étagère et Blocs ne sont pas gérés (rangement libre).
    Capacité par défaut = l'emplacement le plus rempli du groupe (considéré comme plein). */
-const CAP_GROUPS=RANDO?{ED:'Racks ED 1-ED 2 (niveaux 2 et 3)',RA:'Rangée A (face à ED 1)',RB:'Rangée B (face à ED 2)'}:SKI?{BF:'Bottes femme (racks W)',BH:'Bottes homme',FS:'Fond, côté ski',EN:'Rack de l\'entrée (niveaux 2 et 3)'}:{D12:'Droite · niveaux 1 et 2',D3:'Droite · niveau 3',M12:'Milieu (côtés G et D) · niveaux 1 et 2',M3:'Milieu (côtés G et D) · niveau 3',G:'Gauche (G5 niveaux 3-4, G1 niveaux 1-2) · côté snow'};
+const CAP_GROUPS=RANDO?{ED:'Racks EN 2-EN 3 (niveaux 2 et 3, partagés avec le ski alpin)',RA:'Rangée A',RB:'Rangée B'}:SKI?{BF:'Bottes femme (racks W)',BH:'Bottes homme',FS:'Fond, côté ski',EN:'Rack EN 1, à gauche de l\'entrée (niveaux 2 et 3)',ED:'Racks EN 2-EN 3, à droite de l\'entrée (niveaux 2 et 3, partagés avec la rando)'}:{D12:'Droite · niveaux 1 et 2',D3:'Droite · niveau 3',M12:'Milieu (côtés G et D) · niveaux 1 et 2',M3:'Milieu (côtés G et D) · niveau 3',G:'Gauche (G5 niveaux 3-4, G1 niveaux 1-2) · côté snow'};
 function capGroup(emp){const m=/^([A-Z]+)\d+\.(\d)$/.exec(emp||'');if(!m||m[2]==='0')return null;
-  if(RANDO)return m[1]==='AG'||m[1]==='AD'?'RA':m[1]==='BG'||m[1]==='BD'?'RB':m[1]==='ED'?(m[2]==='1'?null:'ED'):null;
-  if(SKI)return m[1]==='WS'||m[1]==='WN'?'BF':m[1]==='HG'||m[1]==='HD'?'BH':m[1]==='FS'?'FS':m[1]==='EN'?(m[2]==='1'?null:'EN'):m[1]==='ED'?(m[2]==='1'?null:'ED'):null;
+  if(RANDO)return m[1]==='AG'||m[1]==='AD'?'RA':m[1]==='BG'||m[1]==='BD'?'RB':m[1]==='EN'||m[1]==='ED'?(m[2]==='1'?null:'ED'):null;
+  if(SKI)return m[1]==='WS'||m[1]==='WN'?'BF':m[1]==='HG'||m[1]==='HD'?'BH':m[1]==='FS'?'FS':m[1]==='EN'?(m[2]==='1'?null:/^EN1\./.test(emp)?'EN':'ED'):m[1]==='ED'?(m[2]==='1'?null:'ED'):null;
   if(m[1]==='D')return m[2]==='3'?'D3':'D12';if(m[1]==='MG'||m[1]==='MD')return m[2]==='3'?'M3':'M12';if(m[1]==='G')return LOCS.includes(emp)?'G':null; /* seulement G4.3 et G4.4 */return null;}
-function occMap(){const o={};S.articles.forEach(a=>{const x=o[a.emp]=o[a.emp]||{botte:0,fix:0,board:0,f:0};const q=qOf(a);x[a.type]=(x[a.type]||0)+q;const c=q&&slotCap(a.emp,boxOf(a));if(c)x.f+=q/c;});return o;}
+function occMap(){const o={};allArts().forEach(a=>{const x=o[a.emp]=o[a.emp]||{botte:0,fix:0,board:0,f:0};const q=qOf(a);x[a.type]=(x[a.type]||0)+q;const c=q&&slotCap(a.emp,boxOf(a));if(c)x.f+=q/c;});return o;}
 function capsCalc(){const c={};Object.keys(CAP_GROUPS).forEach(g=>c[g]={botte:0,fix:0});
   Object.entries(occMap()).forEach(([emp,o])=>{const g=capGroup(emp);if(!g)return;
     if(o.botte&&!o.fix)c[g].botte=Math.max(c[g].botte,o.botte);if(o.fix&&!o.botte)c[g].fix=Math.max(c[g].fix,o.fix);});
@@ -2039,7 +2050,7 @@ function planArrivage(){const A=arr(),real=S.articles,sim=JSON.parse(JSON.string
       const nRest=Object.values(all).reduce((x,y)=>x+y,0);
       if(!nRest){step.why='emplacement choisi par vous';out.push(step);return;}
       if(g.type==='board'){const h=S.articles.find(a=>a.type==='board'&&norm(a.marque)===norm(g.marque)&&norm(a.modele)===norm(g.modele));let e=h?h.emp:null;
-        if(!e&&SKI){const z=LOCS.filter(c=>/^(MUR|FEN|SD)/.test(c)||c==='EN1.1'||c==='ED1.1'||c==='ED2.1').map(c=>[c,S.articles.filter(a=>a.emp===c).reduce((t,a)=>t+qOf(a),0)]).sort((x,y)=>x[1]-y[1])[0];e=z&&z[0];}
+        if(!e&&SKI){const z=LOCS.filter(c=>/^(MUR|FEN|SD)/.test(c)||c==='EN1.1'||c==='EN2.1'||c==='EN3.1').map(c=>[c,S.articles.filter(a=>a.emp===c).reduce((t,a)=>t+qOf(a),0)]).sort((x,y)=>x[1]-y[1])[0];e=z&&z[0];}
         put(e,all);step.why=h?'avec le même modèle':e?'zone de skis la moins remplie':'snowboards : choisissez l\'emplacement';out.push(step);return;}
       const r=placeSuggest(g.type,g.marque,g.modele,g.genre,nRest);step.alts=r.res.map(x=>x.emp);
       let c=r.res[0]||null;const bigG=g.type==='botte'&&nRest>=bigLot();
@@ -2176,19 +2187,19 @@ function arrValidate(){const A=arr(),T=!!A.test,realA=S.articles,realB=S.brands,
 /* ---------- Dimensions (cm) : emplacements et boîtes ----------
    S.dims = {locs:{D12:{L,P,H,pose},...}, over:{emp:{L,P,H}}, boxes:[{id,type,marque,modele,from,to,L,l,H}]}
    Pas encore utilisé pour le calcul : on collecte d'abord les mesures. */
-const DIM_GROUPS=RANDO?{ED1:['Racks ED 1-ED 2 · niveau 1 (skis debout)','Profondeur'],ED2:['Racks ED 1-ED 2 · niveau 2 (boîtes)','Profondeur'],ED3:['Racks ED 1-ED 2 · niveau 3 (boîtes, haut)','Profondeur'],
+const DIM_GROUPS=RANDO?{ED1:['Racks EN 2-EN 3 · niveau 1 (skis debout)','Profondeur'],ED2:['Racks EN 2-EN 3 · niveau 2 (boîtes)','Profondeur'],ED3:['Racks EN 2-EN 3 · niveau 3 (boîtes, haut)','Profondeur'],
   RA1:['Rangée A · niveau 1 (2 faces)','Profondeur totale'],RA2:['Rangée A · niveau 2 (2 faces)','Profondeur totale'],RA3:['Rangée A · niveau 3 (2 faces)','Profondeur totale'],RA4:['Rangée A · niveau 4 (2 faces)','Profondeur totale'],
   RB1:['Rangée B · niveau 1 (2 faces)','Profondeur totale'],RB2:['Rangée B · niveau 2 (2 faces)','Profondeur totale'],RB3:['Rangée B · niveau 3 (2 faces)','Profondeur totale'],RB4:['Rangée B · niveau 4 (2 faces)','Profondeur totale']}:SKI?{BF1:['Racks W (bottes femme) · niveau 1','Profondeur d\'une face'],BF2:['Racks W (bottes femme) · niveau 2','Profondeur d\'une face'],BF3:['Racks W (bottes femme) · niveau 3','Profondeur d\'une face'],BF4:['Racks W (bottes femme) · niveau 4','Profondeur d\'une face'],
-  BH1:['Bottes homme · niveau 1 (2 faces)','Profondeur totale'],BH2:['Bottes homme · niveau 2 (2 faces)','Profondeur totale'],BH3:['Bottes homme · niveau 3 (2 faces)','Profondeur totale'],BH4:['Bottes homme · niveau 4 (2 faces)','Profondeur totale'],FS1:['Fond, côté ski · niveau 1 (bas)','Profondeur de la moitié côté ski'],FS2:['Fond, côté ski · niveau 2','Profondeur de la moitié côté ski'],FS3:['Fond, côté ski · niveau 3 (haut)','Profondeur de la moitié côté ski'],EN1:['Rack de l\'entrée · niveau 1 (skis debout)','Profondeur'],EN2:['Rack de l\'entrée · niveau 2 (bottes)','Profondeur'],EN3:['Rack de l\'entrée · niveau 3 (bottes)','Profondeur'],ED1:['Racks ED1-ED2 (à droite de l\'entrée) · niveau 1 (skis debout)','Profondeur'],ED2:['Racks ED1-ED2 (à droite de l\'entrée) · niveau 2 (boîtes)','Profondeur'],ED3:['Racks ED1-ED2 (à droite de l\'entrée) · niveau 3 (boîtes, haut)','Profondeur']}:{D12:['Droite · niveaux 1 et 2','Profondeur'],D3:['Droite · niveau 3','Profondeur'],
+  BH1:['Bottes homme · niveau 1 (2 faces)','Profondeur totale'],BH2:['Bottes homme · niveau 2 (2 faces)','Profondeur totale'],BH3:['Bottes homme · niveau 3 (2 faces)','Profondeur totale'],BH4:['Bottes homme · niveau 4 (2 faces)','Profondeur totale'],FS1:['Fond, côté ski · niveau 1 (bas)','Profondeur de la moitié côté ski'],FS2:['Fond, côté ski · niveau 2','Profondeur de la moitié côté ski'],FS3:['Fond, côté ski · niveau 3 (haut)','Profondeur de la moitié côté ski'],EN1:['Rack de l\'entrée · niveau 1 (skis debout)','Profondeur'],EN2:['Rack de l\'entrée · niveau 2 (bottes)','Profondeur'],EN3:['Rack de l\'entrée · niveau 3 (bottes)','Profondeur'],ED1:['Racks EN2-EN3 (à droite de l\'entrée) · niveau 1 (skis debout)','Profondeur'],ED2:['Racks EN2-EN3 (à droite de l\'entrée) · niveau 2 (boîtes)','Profondeur'],ED3:['Racks EN2-EN3 (à droite de l\'entrée) · niveau 3 (boîtes, haut)','Profondeur']}:{D12:['Droite · niveaux 1 et 2','Profondeur'],D3:['Droite · niveau 3','Profondeur'],
   G1:['Gauche · niveau 1 (tous les racks G ; hauteur vide = celle de D1.1)','Profondeur côté snow'],G2:['Gauche · niveau 2 (tous les racks G)','Profondeur côté snow'],G3:['Gauche · niveau 3 (tous les racks G)','Profondeur côté snow'],G4:['Gauche · niveau 4 (tous les racks G, sans dessus)','Profondeur côté snow'],
   M1:['Milieu · niveau 1 (étagère double face G + D)','Profondeur totale, allée G → allée D'],M2:['Milieu · niveau 2 (étagère double face G + D)','Profondeur totale, allée G → allée D'],M3:['Milieu · niveau 3 (étagère double face G + D)','Profondeur totale, allée G → allée D'],F1:['Fond F1 · niveau 1 (bas)','Profondeur côté snow'],F2:['Fond F1 · niveau 2','Profondeur côté snow'],F3:['Fond F1 · niveau 3 (haut)','Profondeur côté snow']};
 /* Dimensions des emplacements : rangées par zone. [titre, note, [[groupe, nom court, badge snow]]] */
 const DIM_SECS=RANDO?[
-  ['➡ Entrée · ED 1 et ED 2','Contre le mur de l’entrée. Niveau 1 : skis debout ; niveaux 2 et 3 : boîtes.',
+  ['➡ Entrée · EN 2 et EN 3','Contre le mur de l’entrée. Niveau 1 : skis debout ; niveaux 2 et 3 : boîtes.',
     [['ED1','Niveau 1 (skis debout)'],['ED2','Niveau 2 (boîtes)'],['ED3','Niveau 3 (boîtes, haut)']]],
-  ['🅰 Rangée A · A 1 à A 6 (face à ED 1, double face)','Racks comme les racks W du ski (243 cm de long, 108 cm par face), perpendiculaires au mur de l’entrée, 4 niveaux, <b>double face</b> (côté snow AG + côté allée AD, chacun son stock) : mesurez la <b>profondeur totale</b>. <b>Hauteurs à mesurer.</b>',
+  ['🅰 Rangée A · A 1 à A 6 (double face)','Racks comme les racks W du ski (243 cm de long, 108 cm par face), perpendiculaires au mur de l’entrée, 4 niveaux, <b>double face</b> (côté snow AG + côté allée AD, chacun son stock) : mesurez la <b>profondeur totale</b>. <b>Hauteurs à mesurer.</b>',
     [['RA1','Niveau 1 (bas)'],['RA2','Niveau 2'],['RA3','Niveau 3'],['RA4','Niveau 4 (haut)']]],
-  ['🅱 Rangée B · B 1 à B 4 (face à ED 2, double face)','4 racks comme les racks W du ski (243 cm de long, 108 cm par face), 4 niveaux, <b>double face</b> (côté allée BG + côté mur BD, chacun son stock) : mesurez la <b>profondeur totale</b>. <b>Hauteurs à mesurer.</b>',
+  ['🅱 Rangée B · B 1 à B 4 (double face)','4 racks comme les racks W du ski (243 cm de long, 108 cm par face), 4 niveaux, <b>double face</b> (côté allée BG + côté mur BD, chacun son stock) : mesurez la <b>profondeur totale</b>. <b>Hauteurs à mesurer.</b>',
     [['RB1','Niveau 1 (bas)'],['RB2','Niveau 2'],['RB3','Niveau 3'],['RB4','Niveau 4 (haut)']]]
 ]:SKI?[
   ['👩 Racks femme · W1 à W6','Racks <b>double face</b>, mesurez <b>une face</b>. <b>Côté ski</b> : niveaux 1 à 4, tout au ski. <b>Côté snow</b> : niveaux 3 et 4 au ski (sauf W5) ; <b>W5 niveaux 3-4</b> et <b>W1 niveaux 1-2</b> côté snow sont au <b>rayon snow</b>.',
@@ -2218,6 +2229,7 @@ const dims=()=>{const d=S.dims=S.dims||{};d.locs=d.locs||{};
   if(RANDO)[1,2,3,4].forEach(l=>['RA','RB'].forEach(z=>{const o=d.locs[z+l]=d.locs[z+l]||{};if(!o.L||(o.L===362&&o.P===117)){o.L=243;o.P=216;}})); /* 30/11/2026 : longueur et profondeur des racks W du ski (243 cm ; 108 cm par face, donc 216 au total) ; hauteurs à mesurer : sans hauteur, l'appli accepte toutes les quantités */ /* longueur et profondeur connues, hauteurs à mesurer */ /* ED1-ED2 : 3 niveaux (1 skis debout, 2 et 3 boîtes) */ /* ED1 et ED2 : 362 × 117 ; niveau 1 skis (188), niveau 2 boîtes (80) */
   /* ancien groupe « milieu niveaux 1 et 2 » : ses mesures sont reprises pour les niveaux 1 et 2, séparés */
   if(d.locs.M12){['M1','M2'].forEach(k=>{if(!d.locs[k])d.locs[k]={...d.locs.M12};});delete d.locs.M12;}
+  if(RANDO&&d.over)Object.keys(d.over).forEach(e=>{const n=EMP_REN[e];if(n){if(!d.over[n])d.over[n]=d.over[e];delete d.over[e];}}); /* ED1 → EN2, ED2 → EN3 */
   if(d.over)Object.keys(d.over).forEach(e=>{if(/^M[GD]\d/.test(e)){const m=e.replace(/^M[GD]/,'M');if(!d.over[m])d.over[m]=d.over[e];delete d.over[e];}});d.over=d.over||{};d.boxes=d.boxes||[];return d;};
 const num=v=>{const n=parseFloat(String(v).replace(',','.'));return n>0?Math.round(n*10)/10:null;};
 const fmtD=(o,keys)=>keys.map(k=>o&&o[k]!=null?String(o[k]).replace('.',','):'?').join(' × ');
@@ -2901,7 +2913,7 @@ function avgBox(){if(SLOTC.has('__avg'))return SLOTC.get('__avg');let n=0,L=0,l=
   const r=n?{L:Math.round(L/n*2)/2,l:Math.round(l/n*2)/2,H:Math.round(H/n*2)/2}:typBox('botte');SLOTC.set('__avg',r);return r;}
 /* place restante d'un niveau mesuré, en boîtes de taille moyenne (niveau partagé : les deux côtés ensemble) */
 function shareInfo(code){const b=avgBox();if(!slotCap(code,b))return '';const q=pairOf(code);
-  const n=e=>e?S.articles.filter(a=>a.emp===e).reduce((t,a)=>t+qOf(a),0):0,n1=n(code),n2=n(q),u=locUse(code),free=locFree(code,b)||0,pct=Math.min(100,Math.round(u*100));
+  const n=e=>e?allArts().filter(a=>a.emp===e).reduce((t,a)=>t+qOf(a),0):0,n1=n(code),n2=n(q),u=locUse(code),free=locFree(code,b)||0,pct=Math.min(100,Math.round(u*100));
   const moy=`<small class="opt">boîte moyenne ${String(b.L).replace('.',',')} × ${String(b.l).replace('.',',')} × ${String(b.H).replace('.',',')} cm</small>`;
   if(!free){if(q&&n2)return `<div class="alert warn sm"><b>Les ${n2} boîtes de ${spc(q)} prennent toute la profondeur du niveau</b>${n1?` (avec les ${n1} d'ici)`:''} : ${n1?'plus de place ici.':`<b>${spc(code)} n'est pas utilisable</b>.`}</div>`;
     const tot=n1+n2,maxB=u>0?Math.floor(tot/u):0,top=/\.4$/.test(code)||(()=>{const z=(/^([A-Z]+)/.exec(code)||[])[1];return !/^(G|WS|WN|HG|HD|AG|AD|BG|BD)$/.test(z)&&/\.3$/.test(code);})();
@@ -2925,7 +2937,15 @@ function openLoc(code){
       ${ent?`<div class="acts" style="flex-direction:column;align-items:stretch"><button type="button" class="btn sm" data-act="model" data-id="${a.id}">Modifier tout</button><button type="button" class="btn sm" data-act="more" data-id="${a.id}">+ Tailles</button></div>`:''}</div>`;}).join('');
   sheet(`<div class="sheet-h"><div><div class="code" style="display:inline-block;font-size:20px;cursor:default">${code}</div><p class="sub" style="margin-top:6px">${esc(locLabel(code))}</p></div><button type="button" class="btn ghost" data-act="close">Fermer</button></div>
     ${list.length?`<p class="sub">${(()=>{const bx=list.filter(a=>a.type!=='board').reduce((t,a)=>t+qOf(a),0),bd=list.filter(a=>a.type==='board').reduce((t,a)=>t+qOf(a),0),w=SKI?['ski','skis']:['planche','planches'];return [bx?`<b>${bx} boîte${bx>1?'s':''}</b>`:'',bd?`<b>${bd} ${bd>1?w[1]:w[0]}</b>`:''].filter(Boolean).join(' · ');})()} · ${list.length} article${list.length>1?'s':''} · touchez une taille pour ${ent?'la modifier':'la commander'}.</p>`:''}
-    ${shareInfo(code)}<div class="list">${rows||'<div class="empty">Emplacement vide.</div>'}</div>
+    ${shareInfo(code)}${(()=>{if(!isShared(code))return `<div class="list">${rows||'<div class="empty">Emplacement vide.</div>'}</div>`;
+      const ex=sortArts(EXT.filter(a=>a.emp===code)),eg=new Map();ex.forEach(a=>{const k=[a.type,a.marque,a.modele,a.genre].join('|');if(!eg.has(k))eg.set(k,[]);eg.get(k).push(a);});
+      const nE=ex.reduce((t,a)=>t+qOf(a),0),nM=list.reduce((t,a)=>t+qOf(a),0);
+      const erows=[...eg.values()].map(g=>{const a=g[0];return `<div class="row"><div class="main"><div class="t"><span class="mk">${esc(a.marque)}</span> ${esc(a.modele)} <span class="nbx">${(n=>`${n} ${n>1?'boîtes':'boîte'}`)(g.reduce((t,x)=>t+qOf(x),0))}</span></div><div class="d">${esc(KIND_EXT.n)} · ${GENRE[a.genre]||''}${a.couleur?' · '+esc(a.couleur):''}</div>
+        <div class="szs">${g.map(x=>`<span class="sz ro">${esc(String(x.taille).replace(' cm',''))}<span class="qx">×${qOf(x)}</span></span>`).join('')}</div></div></div>`;}).join('');
+      return `<div class="info sm">Rack partagé : <b>${esc(KIND_ME.n.toLowerCase())}</b> et <b>${esc(KIND_EXT.n.toLowerCase())}</b>. Vérifiez la sorte de botte sur la boîte avant de la prendre.</div>
+        <div class="shr-h me">${KIND_ME.ic} ${esc(KIND_ME.n)} · ${esc(KIND_ME.app)} · ${nM} boîte${nM>1?'s':''}</div><div class="list">${rows||'<div class="empty">Aucune ici.</div>'}</div>
+        <div class="shr-h ext">${KIND_EXT.ic} ${esc(KIND_EXT.n)} · ${esc(KIND_EXT.app)} · ${nE} boîte${nE>1?'s':''}</div><div class="list shr-ext">${erows||'<div class="empty">Aucune ici.</div>'}</div>
+        ${ex.length?`<p class="sub">Ces ${esc(KIND_EXT.n.toLowerCase())} se modifient dans l'${esc(KIND_EXT.app)}.</p>`:''}`;})()}
     ${ent?(levelFull(code)?`<button type="button" class="btn block" disabled>${list.length?'Niveau plein : pas de place pour un nouveau modèle':'Inutilisable tant que les boîtes d’en face prennent la place'}</button>`:`<button type="button" class="btn primary" data-act="new" data-code="${code}">+ Ranger un nouveau modèle ici</button>`):''}`);}
 function locOptions(cur){const groups={};LOCS.forEach(c=>{const z=/^[A-Z]+/.exec(c)[0];(groups[z]=groups[z]||[]).push(c);});
   const old=cur&&!LOCS.includes(cur)?`<option value="${esc(cur)}" selected>${esc(cur)} (n'existe plus, à changer)</option>`:'';
@@ -3443,7 +3463,7 @@ function pushArts(){const {fs,db}=cloud,sent=cloud.sent.arts,seen=new Set(),ch=[
   [...sent.keys()].forEach(id=>{if(!seen.has(id))ch.push({id,b:sent.get(id),a:null});});
   const meta=pushMeta;pushMeta=null;if(!ch.length)return;const at=Date.now();
   for(let i=0;i<ch.length;i+=400){const B=fs.writeBatch(db);
-    ch.slice(i,i+400).forEach(c=>{const r=fs.doc(db,C('arts'),c.id);if(c.a){sent.set(c.id,c.a);B.set(r,{json:c.a,at});}else{sent.delete(c.id);B.delete(r);}});
+    ch.slice(i,i+400).forEach(c=>{const r=fs.doc(db,C('arts'),c.id);if(c.a){sent.set(c.id,c.a);B.set(r,{json:c.a,at,emp:JSON.parse(c.a).emp||''});}else{sent.delete(c.id);B.delete(r);}});
     B.commit().catch(cloudErr);}
   const big=ch.reduce((n,c)=>n+(c.a||'').length+(c.b||'').length,0)>700000,lines=ch.slice(0,12).map(chText);
   const jid=at+'-'+Math.random().toString(36).slice(2,6),entry={at,by:me()||'',n:ch.length,lines,kind:meta&&meta.kind||'',label:meta&&meta.label||'',ref:meta&&meta.ref||'',groups:meta&&meta.groups||'',ch:big?null:ch};
@@ -3491,7 +3511,7 @@ async function doRestore(id){if(!cloud.on)return;const {fs,db}=cloud;
   try{const d=await fs.getDoc(fs.doc(db,C('backups'),id));if(!d.exists()){toast('Sauvegarde introuvable');return;}
     const old=JSON.parse(d.data().json);if((d.data().at||0)<RACKS_AT)(old.articles||[]).forEach(a=>{if(a)a.emp=renumEmp(a.emp);}); /* sauvegarde d'avant la nouvelle numérotation */
     await backupMake(dayId()+'-avant-retour-'+new Date().toTimeString().slice(0,5).replace(':','h'),'Avant le retour au '+id);
-    S.articles=old.articles||[];pushMeta={kind:'restore',ref:id,label:'Retour à la sauvegarde du '+id};save();render();
+    S.articles=fixEmps(old.articles||[]);pushMeta={kind:'restore',ref:id,label:'Retour à la sauvegarde du '+id};save();render();
     toast(`Stock remis comme le <b>${esc(id)}</b> : ${S.articles.length} articles. L'état d'avant est gardé dans les sauvegardes.`);}
   catch(e){console.warn(e);toast('Le retour à la sauvegarde a échoué (connexion ?)');}}
 async function cloudStart(){
@@ -3507,7 +3527,7 @@ async function cloudStart(){
     /* passage à l'ancien format (tout le stock dans cfg/stock) → un document par article, une seule fois */
     let cfgArts=null,artsSeen=false,migrating=false;
     const tryMigrate=async()=>{if(migrating||!artsSeen||!cfgArts||!cfgArts.length||(cloud.sent.arts&&cloud.sent.arts.size))return;migrating=true;
-      try{for(let i=0;i<cfgArts.length;i+=400){const B=fs.writeBatch(db);cfgArts.slice(i,i+400).forEach(x=>B.set(fs.doc(db,C('arts'),artDocId(x.id)),{json:JSON.stringify(x),at:Date.now()}));await B.commit();}
+      try{for(let i=0;i<cfgArts.length;i+=400){const B=fs.writeBatch(db);cfgArts.slice(i,i+400).forEach(x=>B.set(fs.doc(db,C('arts'),artDocId(x.id)),{json:JSON.stringify(x),at:Date.now(),emp:x.emp||''}));await B.commit();}
         const j=cfgJson();cloud.sent.stock=j;await fs.setDoc(fs.doc(db,C('cfg'),'stock'),{json:j,v:2,at:Date.now()});}
       catch(e){console.warn('Migration',e);migrating=false;}};
     /* le stock est en ligne mais pas les réglages (mesures, boîtes, listes) : on les envoie depuis cet appareil */
@@ -3536,13 +3556,19 @@ async function cloudStart(){
     fs.onSnapshot(fs.collection(db,C('arts')),qs=>{
       if(qs.metadata.fromCache&&qs.empty)return; /* cache vide : on attend le serveur */
       const m=new Map();qs.forEach(d=>m.set(d.id,d.data().json));artsSeen=true;
-      const first=!cloud.sent.arts;
+      const first=!cloud.sent.arts,oldEd=RANDO?[...m.values()].filter(x=>/"emp":"ED[12]\./.test(x)).length:0;
       if(!m.size){if(cfgArts&&cfgArts.length){tryMigrate();return;}if(first&&S.articles.length)return; /* base vide : on attend le bouton « Envoyer » */}
       cloud.sent.arts=m;S.articles=fixEmps([...m.values()].map(x=>JSON.parse(x)));
       if(SKI&&!RANDO&&role==='entrepot'&&!cloud.fsMig){const L=S.articles.filter(a=>/^FS2\.[1-3]$/.test(a.emp||''));cloud.fsMig=1;
         if(L.length){L.forEach(a=>{a.emp='FS1.'+a.emp.slice(4);});pushMeta={kind:'move',label:'Fond : FS2 fusionné avec FS1'};setTimeout(()=>{save();render();},0);}}
+      if(oldEd&&role==='entrepot'&&!cloud.enMig){cloud.enMig=1;pushMeta={kind:'move',label:'Racks de l\'entrée renommés : ED1 → EN2, ED2 → EN3'};setTimeout(()=>{save();render();},0);}
       saveLocal();softRender();setSync('on','En ligne');dailyBackup();cfgBoot();
     },cloudErr);
+    /* EN2, EN3 : boîtes rangées là par l'autre appli (ski ↔ rando), en lecture seule */
+    if(SHARED_EN.length){const CO=n=>(NS?NS+'_':'')+(RANDO?'ski_':'rando_')+n;
+      fs.onSnapshot(fs.query(fs.collection(db,CO('arts')),fs.where('emp','in',SHARED_EN)),qs=>{
+        EXT=qs.docs.map(d=>{try{const a=JSON.parse(d.data().json);return Object.assign(a,{id:'x:'+a.id,_ext:1});}catch(e){return null;}}).filter(a=>a&&isShared(a.emp)&&qOf(a)>0);
+        SLOTC.delete('__avg');softRender();},e=>console.warn('Autre appli',e));}
     [['orders','orders'],['notifs','notifs'],['backs','backs']].forEach(([col,key])=>{
       fs.onSnapshot(fs.collection(db,C(col)),qs=>{
         const m=new Map();qs.forEach(d=>m.set(d.id,d.data().json));
