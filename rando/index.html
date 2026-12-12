@@ -1083,11 +1083,21 @@ function vMove(){const sel=st.mv||(st.mv={});Object.keys(sel).forEach(id=>{const
       <button type="button" class="btn primary block" data-act="mvgo">Déplacer ${nb} boîte${nb>1?'s':''}</button></div>`;}
   const done=lastMove&&JSON.stringify(S.articles)===lastMove.after?`<div class="info mvdone"><span>✓ <b>${lastMove.n} boîte${lastMove.n>1?'s':''}</b> déplacée${lastMove.n>1?'s':''} vers <b>${esc(lastMove.to)}</b></span><button type="button" class="btn sm" data-act="mvundo">↶ Annuler ce déplacement</button></div>`:'';
   return `${solBanner()}<div><h2>Déplacer des boîtes</h2><p class="sub">1. Trouvez les boîtes avec la recherche · 2. touchez « Choisir » (et le nombre si vous n'en déplacez qu'une partie) · 3. choisissez où les mettre. Le stock est mis à jour pour tout le monde.<br>Pour <b>échanger deux modèles</b> : posez d'abord le premier en <b>zone d'arrivée</b> (devant M1), mettez le second à sa place, puis rangez celui de la zone d'arrivée.</p></div>
-    ${done}${dest}
+    ${done}${dest}${mvPlanBox(chosen,show?list:[])}
     ${only?`<div class="info solban"><span>Affichées : <b>${only==='sol'?'les boîtes au pied des racks':'la zone d\'arrivée'}</b></span><button type="button" class="btn sm" data-act="mvonly">✕ Tout voir</button></div>`:filterBar()}
     ${show?`<div class="count">${sumLine(list,{lines:1})}${list.length>1&&list.length<=MAX?` · <button type="button" class="linkbtn" data-act="mvall">tout choisir</button>`:''}</div>
       <div class="list">${list.slice(0,MAX).map(row).join('')||'<div class="empty">Aucun article ne correspond.</div>'}</div>${list.length>MAX?`<p class="sub">Les ${MAX} premiers sont affichés : précisez la recherche.</p>`:''}`
       :`<p class="sub">Tapez une marque, un modèle, une taille ou un emplacement (ex. : « D1.2 ») pour trouver les boîtes à déplacer.${chosen.length?'':' Vous pouvez aussi déplacer à la souris dans Plan › 3D.'}</p>${chosen.length?`<div class="list">${chosen.map(row).join('')}</div>`:''}`}`;}
+/* 12/12/2026 : le plan dans Déplacer : on touche un niveau, ses boîtes s'affichent dessous pour les choisir.
+   En orange : les niveaux des boîtes choisies et ceux de la recherche. */
+function mvPlanBox(chosen,list){const on=!!st.mvPlan;
+  const btn=`<button type="button" class="btn${on?' primary':''}" data-act="mvplan" aria-pressed="${on}">🗺 ${on?'Cacher le plan':'Choisir sur le plan'}</button>`;
+  if(!on)return `<div class="inline" style="margin:6px 0 10px">${btn}</div>`;
+  const H=new Set([...chosen.map(a=>a.emp),...list.map(a=>a.emp)]),count={};
+  allArts().forEach(a=>{if(!(qOf(a)>0))return;const c=count[a.emp]=count[a.emp]||{l:0,m:new Set(),p:0,x:0};c.l++;c.m.add([a.type,a.marque,a.modele,a.genre].join('|'));c.p+=qOf(a);if(a._ext)c.x+=qOf(a);});
+  return `<div class="card mvplan"><div class="mvhead"><b>Touchez un niveau</b> <small class="opt">· ses boîtes s'affichent dessous, touchez « Choisir »${st.mvLoc&&st.q===st.mvLoc?` · affiché : <b>${esc(spc(st.mvLoc))}</b>`:''}</small> ${btn}</div>${plan2D(H,count)}</div>`;}
+function mvLoc(code){st.mvOnly=null;st.q=code;st.fZone=st.fRack=st.fCote=st.fNiv='';st.mvLoc=code;render();
+  setTimeout(()=>{const l=document.querySelector('#view .count')||document.querySelector('#view .list');if(l)l.scrollIntoView({behavior:'smooth',block:'start'});},50);}
 /* ---------- Réglages : historique et sauvegardes ---------- */
 function vHistory(){
   if(!cloud.on)return `<div class="card"><h3>Historique et sauvegardes</h3><p class="sub">Disponible quand l'appli est en ligne.</p></div>`;
@@ -1474,12 +1484,8 @@ function planSki(H,count){const row=(lbl,inner)=>`<div class="rack"><span class=
       <div class="ent"><span>▲ Entrée</span></div>
       <div class="pk-side b-ed"><div class="mface" title="contre le mur">À DROITE DE L'ENTRÉE · ski alpin + rando</div>${row('EN2',chips('EN',2,H,count,[2],[1,2]))}${row('EN3',chips('EN',3,H,count,[2],[1,2]))}<div class="mface">niv. 1 : skis debout, rien à ranger · niv. 2 : boîtes</div></div></div></div></div></div>
     <div class="legend"><span><span class="chip">1</span>Vide</span><span><span class="chip has">1</span>Occupé</span><span><span class="chip hit">1</span>Résultat de la recherche</span><span><span class="chip blocked">✕</span>Inutilisable (boîtes d'en face)</span><span><span class="ctz-k"></span>Zone cartons au sol</span><span><span class="chip-k-ext"></span>Avec des ${esc(KIND_EXT.n.toLowerCase())} (${esc(KIND_EXT.app)})</span><span>Racks numérotés depuis l'entrée · niveau 1 en bas</span></div>`;}
-function vPlan(){
-  const H=hits(),count={};allArts().forEach(a=>{const c=count[a.emp]=count[a.emp]||{l:0,m:new Set(),p:0,x:0};c.l++;c.m.add([a.type,a.marque,a.modele,a.genre].join('|'));c.p+=qOf(a);if(a._ext)c.x+=qOf(a);});
-  if(!st.focus&&!focusOrd()&&filtering()){const h=count.__hit={};S.articles.filter(a=>matches(a)).forEach(a=>{const c=h[a.emp]=h[a.emp]||{m:new Map(),p:0};const k=[a.type,a.marque,a.modele,a.genre].join('|');
-    const x=c.m.get(k)||{lbl:`${a.marque} ${a.modele} ${GENRE[a.genre]||''}`.trim(),p:0};x.p+=qOf(a);c.m.set(k,x);c.p+=qOf(a);});}
-  const focusArt=st.focus&&art(st.focus);
-  const nb=filtering()?S.articles.filter(matches).length:0;
+/* plan 2D du rayon snow (aussi utilisé dans Déplacer) */
+function planSnow(H,count,lit){
   let g='',m='',d='';
   for(let r=5;r>=1;r--){
     g+=r===4?`<div class="rack"><span class="rk">G5</span><div class="chips">${[3,4].map(l=>chip(`G5.${l}`,l,H,count)).join('')}</div></div>`
@@ -1490,15 +1496,7 @@ function vPlan(){
   const ext=`<div class="rack"><span class="rk">E1</span>${chips('E',1,H,count)}</div>`
     +`<div class="rack"><span class="rk">BAV</span>${chips('BAV',1,H,count)}</div><div class="rack"><span class="rk">BAR</span>${chips('BAR',1,H,count)}</div>`
     +`<div class="rack zsol bm" title="${esc(locLabel('SB1'))}"><span class="rk">DEVANT BAR · au sol</span><div class="chips">${chip('SB1','📦',H,count)}</div></div>`;
-  const lit=lightOn(),v3=p3dOn();
-  return `${solBanner()}<div class="plan-top"><div><h2>Plan de l'entrepôt</h2><p class="sub">${v3?'En 3D, avec le stock en direct. Touchez un niveau pour voir son contenu.':'Chaque case est un niveau : 1 en bas, 3 en haut. Les racks sont numérotés depuis l’entrée.'}</p></div>
-      <div class="seg3d" role="group" aria-label="Affichage"><button type="button" data-act="p3d" data-v="0" aria-pressed="${!v3}">Plan</button><button type="button" data-act="p3d" data-v="1" aria-pressed="${v3}">3D</button></div>
-      ${v3||SKI?'':`<button type="button" class="lightbtn${lit?' on':''}" data-act="light" aria-pressed="${lit}" title="Éclairage de l'allée de droite">
-        <span class="sw"><span class="knob"></span></span><span>💡 Lumière allée : <b>${lit?'allumée':'éteinte'}</b></span></button>`}</div>
-    ${lit||v3||SKI?'':`<div class="darknote">Allée de droite <b>sans éclairage</b> : voilà ce qu'on voit des racks de droite et du côté droit du milieu.</div>`}
-    ${focusOrd()?`<div class="info" style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><span>Commande <b>#${onum(focusOrd())}</b>${focusOrd().by?` de ${esc(focusOrd().by)}`:''} → <b>${[...H].sort((x,y)=>locRank(x)-locRank(y)).join(', ')||'aucun emplacement connu'}</b>, en orange</span><button type="button" class="btn sm" data-act="unfocus">Fermer</button></div>`:focusArt?`<div class="info" style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><span><b>${esc(artName(focusArt))}</b> · ${esc(artDesc(focusArt))} → <b>${esc(focusArt.emp)}</b>, ${esc(locLabel(focusArt.emp))}</span><button type="button" class="btn sm" data-act="unfocus">Fermer</button></div>`:filterBar()}
-    ${!focusArt&&!focusOrd()&&filtering()?`<div class="count">${sumLine(S.articles.filter(matches),{lines:1})} dans ${H.size} emplacement${H.size>1?'s':''}, en orange sur le plan</div>`:''}
-    ${v3?p3dHost():RANDO?planRando(H,count):SKI?planSki(H,count):`<div class="plan-wrap"><div class="plan ${lit?'lit':'dark'}${st.lightFx?' fx':''}${st.lightGlow?' glow':''}" role="group" aria-label="Plan de l'entrepôt">
+  return `<div class="plan-wrap"><div class="plan ${lit?'lit':'dark'}${st.lightFx?' fx':''}${st.lightGlow?' glow':''}" role="group" aria-label="Plan de l'entrepôt">
       <div class="fond"><div class="rack off" title="Bout du fond derrière G6 : tout au ski"><span class="rk">FS2 · ski</span></div><div class="rack"><span class="rk">FOND F1</span>${chips('F',1,H,count)}</div></div>
       <div class="col long" style="grid-area:g"><div class="mface" aria-hidden="true" style="visibility:hidden"><span>·</span></div>${g}</div>
       <div class="plz" style="grid-area:pl"><div class="pl zone-lbl" title="Planches debout">planches debout</div><div class="zone-lbl" title="Allée vers le fond et le côté gauche du milieu">allée</div></div>
@@ -1511,7 +1509,24 @@ function vPlan(){
       <div class="ext"><div class="mface">ÉTAGÈRE · BLOC</div>${ext}</div>
     </div></div>
     <div class="legend"><span><span class="chip">1</span>Vide</span><span><span class="chip has">1</span>Occupé</span><span><span class="chip hit">1</span>Résultat de la recherche</span><span><span class="chip blocked">✕</span>Inutilisable (boîtes d'en face)</span><span>G5 : fins de série, niveaux 3 et 4 (1 et 2 derrière les planches)</span></div>
-    <div class="legend">${[['D','Droite'],['G','Gauche'],['M','Milieu'],['F','Fond'],['E','Étagère'],['B','Bloc']].map(([z,l])=>`<span><i style="width:12px;height:12px;border-radius:3px;background:var(--z${z})"></i>${l}</span>`).join('')}</div>`}`;}
+    <div class="legend">${[['D','Droite'],['G','Gauche'],['M','Milieu'],['F','Fond'],['E','Étagère'],['B','Bloc']].map(([z,l])=>`<span><i style="width:12px;height:12px;border-radius:3px;background:var(--z${z})"></i>${l}</span>`).join('')}</div>`;}
+/* plan 2D du rayon, pour Plan et Déplacer */
+const plan2D=(H,count)=>RANDO?planRando(H,count):SKI?planSki(H,count):planSnow(H,count,lightOn());
+function vPlan(){
+  const H=hits(),count={};allArts().forEach(a=>{const c=count[a.emp]=count[a.emp]||{l:0,m:new Set(),p:0,x:0};c.l++;c.m.add([a.type,a.marque,a.modele,a.genre].join('|'));c.p+=qOf(a);if(a._ext)c.x+=qOf(a);});
+  if(!st.focus&&!focusOrd()&&filtering()){const h=count.__hit={};S.articles.filter(a=>matches(a)).forEach(a=>{const c=h[a.emp]=h[a.emp]||{m:new Map(),p:0};const k=[a.type,a.marque,a.modele,a.genre].join('|');
+    const x=c.m.get(k)||{lbl:`${a.marque} ${a.modele} ${GENRE[a.genre]||''}`.trim(),p:0};x.p+=qOf(a);c.m.set(k,x);c.p+=qOf(a);});}
+  const focusArt=st.focus&&art(st.focus);
+  const nb=filtering()?S.articles.filter(matches).length:0;
+  const lit=lightOn(),v3=p3dOn();
+  return `${solBanner()}<div class="plan-top"><div><h2>Plan de l'entrepôt</h2><p class="sub">${v3?'En 3D, avec le stock en direct. Touchez un niveau pour voir son contenu.':'Chaque case est un niveau : 1 en bas, 3 en haut. Les racks sont numérotés depuis l’entrée.'}</p></div>
+      <div class="seg3d" role="group" aria-label="Affichage"><button type="button" data-act="p3d" data-v="0" aria-pressed="${!v3}">Plan</button><button type="button" data-act="p3d" data-v="1" aria-pressed="${v3}">3D</button></div>
+      ${v3||SKI?'':`<button type="button" class="lightbtn${lit?' on':''}" data-act="light" aria-pressed="${lit}" title="Éclairage de l'allée de droite">
+        <span class="sw"><span class="knob"></span></span><span>💡 Lumière allée : <b>${lit?'allumée':'éteinte'}</b></span></button>`}</div>
+    ${lit||v3||SKI?'':`<div class="darknote">Allée de droite <b>sans éclairage</b> : voilà ce qu'on voit des racks de droite et du côté droit du milieu.</div>`}
+    ${focusOrd()?`<div class="info" style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><span>Commande <b>#${onum(focusOrd())}</b>${focusOrd().by?` de ${esc(focusOrd().by)}`:''} → <b>${[...H].sort((x,y)=>locRank(x)-locRank(y)).join(', ')||'aucun emplacement connu'}</b>, en orange</span><button type="button" class="btn sm" data-act="unfocus">Fermer</button></div>`:focusArt?`<div class="info" style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><span><b>${esc(artName(focusArt))}</b> · ${esc(artDesc(focusArt))} → <b>${esc(focusArt.emp)}</b>, ${esc(locLabel(focusArt.emp))}</span><button type="button" class="btn sm" data-act="unfocus">Fermer</button></div>`:filterBar()}
+    ${!focusArt&&!focusOrd()&&filtering()?`<div class="count">${sumLine(S.articles.filter(matches),{lines:1})} dans ${H.size} emplacement${H.size>1?'s':''}, en orange sur le plan</div>`:''}
+    ${v3?p3dHost():RANDO?planRando(H,count):SKI?planSki(H,count):planSnow(H,count,lit)}`;}
 
 function lineRow(o,l,i){
   const a=l.aid&&art(l.aid);
@@ -3322,7 +3337,8 @@ document.addEventListener('click',e=>{
     case'p3d':P3D_ON=t.dataset.v==='1';try{localStorage.setItem(KEY+'-3d',P3D_ON?'1':'0');}catch(e){}render();break;
     case'unfocus':st.focus=null;st.focusOrder=null;render();break;
     case'oplan':st.focus=null;st.focusOrder=oid;st.tab='plan';render();window.scrollTo(0,0);break;
-    case'loc':openLoc(t.dataset.code);break;
+    case'loc':if(st.tab==='move')mvLoc(t.dataset.code);else openLoc(t.dataset.code);break;
+    case'mvplan':st.mvPlan=!st.mvPlan;render();break;
     case'new':openArt(null,t.dataset.code);break;
     case'edit':openArt(id);break;
     case'more':openArt(null,null,id);break;
