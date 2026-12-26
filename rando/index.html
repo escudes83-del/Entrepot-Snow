@@ -873,11 +873,18 @@ function notify(to,text){S.notifs.push({id:Date.now()+Math.random(),to,text,at:D
 /* Notification sur les téléphones, même appli fermée, par l'appli gratuite « ntfy » (ntfy.sh).
    Un canal secret par rayon et par côté (entrepôt / magasin), créé dans Réglages › Notifications. Seul un court texte part (n°, prénom, nombre de pièces). */
 const RAYON_LBL={snow:'Snow',ski:'Ski',rando:'Rando'}[RAYON]||RAYON;
+/* 26/12/2026 : ntfy.sh refuse les envois faits par une page web (depuis le 16/12/2026). L'appli passe par notre relais Cloudflare
+   (code : outils/relais-ntfy.js). ntfy refuse parfois un envoi du relais (429, adresse partagée) : on réessaie quelques secondes après. */
+const NTFY_RELAIS='https://relais-entrepot.lombardgareoult.workers.dev/',NTFY_ESSAIS=[0,1500,3000,6000,10000,15000];
+async function ntfySend(body){for(const w of NTFY_ESSAIS){if(w)await new Promise(r=>setTimeout(r,w));
+    try{const r=await fetch(NTFY_RELAIS,{method:'POST',body,keepalive:true});if(r.ok)return true;if(r.status===400||r.status===403)return false;}catch(e){}}
+  return false;}
 function ntfyPush(to,text,test){const N=S.ntfy||{},topic=N[to];if(!topic||(!test&&N.off&&N.off[to]))return Promise.resolve(false);
   let click='';try{const u=new URL(to==='entrepot'?'index.html':'magasin.html',location.href);u.search=NS?'?ns='+NS:'';u.hash='';click=u.href;}catch(e){}
   const todo=/Photo à traiter/.test(text),tag=todo?'pushpin':/^Nouvelle/.test(text)?'shopping_cart':/corrigée/.test(text)?'pencil2':/annulé/.test(text)?'x':/prête/.test(text)?'white_check_mark':/Pick-up/.test(text)?'package':'bell';
   /* plus fort (5) quand l'entrepôt doit agir : nouvelle commande, photo à traiter */
-  return fetch('https://ntfy.sh/',{method:'POST',body:JSON.stringify({topic,title:`${to==='entrepot'?'Entrepôt':'Magasin'} ${RAYON_LBL}`,message:todo?text.replace(/^📌\s*/,''):text,tags:[tag],priority:/^Nouvelle/.test(text)||todo?5:4,click})}).then(r=>r.ok).catch(()=>false);}
+  return ntfySend(JSON.stringify({topic,title:`${to==='entrepot'?'Entrepôt':'Magasin'} ${RAYON_LBL}`,message:todo?text.replace(/^📌\s*/,''):text,tags:[tag],priority:/^Nouvelle/.test(text)||todo?5:4,click})).then(ok=>{
+    if(!ok&&!test&&to==='entrepot'&&role==='magasin')toast('⚠️ Enregistré, mais la notification n’est pas partie : <b>prévenez l’entrepôt</b>');return ok;});}
 const ntfyTopic=to=>`${NS?NS+'-':''}${to}-${RAYON}-${Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>'abcdefghjkmnpqrstuvwxyz23456789'[b%31]).join('')}`;
 function vNotif(){const N=S.ntfy;
   if(!N)return `<div class="card"><h3>Notifications sur les téléphones</h3>
@@ -1091,7 +1098,7 @@ function vMove(){const sel=st.mv||(st.mv={});Object.keys(sel).forEach(id=>{const
 /* 12/12/2026 : le plan dans Déplacer : on touche un niveau, ses boîtes s'affichent dessous pour les choisir.
    En orange : les niveaux des boîtes choisies et ceux de la recherche. */
 function mvPlanBox(chosen,list){const on=!!st.mvPlan;
-  const btn=`<button type="button" class="btn${on?' primary':''}" data-act="mvplan" aria-pressed="${on}">🗺 ${on?'Cacher le plan':'Choisir sur le plan'}</button>`;
+  const btn=`<button type="button" class="btn${on?' primary':''}" data-act="mvplan" aria-pressed="${on}">📀 ${on?'Cacher le plan':'Choisir sur le plan'}</button>`;
   if(!on)return `<div class="inline" style="margin:6px 0 10px">${btn}</div>`;
   const H=new Set([...chosen.map(a=>a.emp),...list.map(a=>a.emp)]),count={};
   allArts().forEach(a=>{if(!(qOf(a)>0))return;const c=count[a.emp]=count[a.emp]||{l:0,m:new Set(),p:0,x:0};c.l++;c.m.add([a.type,a.marque,a.modele,a.genre].join('|'));c.p+=qOf(a);if(a._ext)c.x+=qOf(a);});
